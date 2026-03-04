@@ -1,0 +1,32 @@
+﻿using Microsoft.Extensions.DependencyInjection;
+using SwimGo.Application;
+using SwimGo.Application.Mapper;
+using SwimGo.Application.Services;
+using SwimGo.Application.Services.Interfaces;
+using SwimGo.Core;
+using SwimGo.Core.Notifications;
+using SwimGo.Infrastructure.Notifications;
+
+namespace SwimGo.Application
+{
+    public static class DependencyInjection
+    {
+        public static IServiceCollection AddAuthApplicationDependencyInjection(this IServiceCollection services, AppSettingsConfiguration config)
+        {
+            services.AddSingleton(config);
+            services.AddScoped<IUserService, UserService>();
+            services.AddScoped<IStaffService, StaffService>();
+            services.AddScoped<IAuthenticateService, AuthenticateService>();
+            services.AddScoped<INotificationService, NotificationService>();
+            services.AddScoped<ILookupService, LookupService>();
+            services.AddScoped<IEmailService, EmailService>();
+            services.AddScoped<IHangFireService, HangFireService>();
+
+            services.AddScoped(typeof(IService<,,>), typeof(BaseService<,,>));
+            services.AddScoped(typeof(IFileService), typeof(FileService));
+            //services.AddSingleton(typeof(AppSettingsConfiguration));
+
+            return services;
+        }
+    }
+}

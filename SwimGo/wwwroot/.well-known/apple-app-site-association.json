@@ -1,0 +1,10 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appID": "BS7V3ZLSR7.com.courto.eg",
+        "paths": [ "/details/*", "/booking/bookingdetails/*" ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Remove="Entities\System\Events\" />
+    <None Remove="Entities\System\ClubOnlinePaid\" />
+    <None Remove="Entities\System\SystemValues\" />
+    <None Remove="Helper\" />
+    <None Remove="Entities\System\PaymentReason\" />
+    <None Remove="Entities\System\PlayerWallet\" />
+    <None Remove="Entities\System\DeepLinks\" />
+    <None Remove="Entities\System\FavouriteClub\" />
+    <None Remove="Entities\System\ClubReview\" />
+    <None Remove="Entities\System\DeviceToken\" />
+    <None Remove="Entities\System\AppAcademy\" />
+    <None Remove="Entities\System\PromoCode\" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,37 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="AutoMapper" Version="16.1.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Http.Abstractions" Version="2.3.9" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Abstractions" Version="2.3.9" />
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="6.1.4" />
+    <PackageReference Include="System.Linq.Dynamic.Core" Version="1.7.1" />
+    <PackageReference Include="System.Security.Cryptography.Xml" Version="10.0.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Core\SwimGo.Core.csproj" />
+    <ProjectReference Include="..\Infrastracture\SwimGo.Infrastracture.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Enums\" />
+    <Folder Include="Services\System\" />
+    <Folder Include="Dto\System\Lookup\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Remove="Dto\System\Lookup\" />
+    <None Remove="Dto\System\WalletDto\" />
+    <None Remove="Dto\System\PlayerDto\" />
+    <None Remove="Dto\System\EventDto\" />
+    <None Remove="Dto\System\DeepLinkDto\" />
+    <None Remove="Dto\System\AppAcademyDto\" />
+    <None Remove="Dto\System\PromoCodeDto\" />
+  </ItemGroup>
+</Project>

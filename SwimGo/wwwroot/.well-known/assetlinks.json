@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.courto.eg",
+      "sha256_cert_fingerprints": [
+        "75:02:55:48:9E:3C:D1:57:C9:B1:8A:62:38:45:EE:E1:9D:85:F1:1A:F7:BA:1B:F9:43:3E:6C:15:6B:00:00:A8"
+      ]
+    }
+  }
+]
