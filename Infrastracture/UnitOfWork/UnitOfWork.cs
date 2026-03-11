@@ -24,10 +24,15 @@ namespace SwimGo.Infrastructure.UnitOfWorks
         public IPermissionRepository Permission { get; }
         public INotificationRepository Notification { get; }
         public IClubRepository Club { get; }
+        public ICoachRepository Coach { get; }
+        public IRepository<SubscriptionSession> SubscriptionSession { get; }
 
         public UnitOfWork(SwimGoContext _context
             , IPermissionRepository Permission
             , INotificationRepository Notification
+            , IClubRepository Club
+            , ICoachRepository Coach
+            , IRepository<SubscriptionSession> SubscriptionSession
             )
         {
             context = _context;
@@ -35,6 +40,8 @@ namespace SwimGo.Infrastructure.UnitOfWorks
             this.Permission = Permission;
             this.Notification = Notification;
             this.Club = Club;
+            this.Coach = Coach;
+            this.SubscriptionSession = SubscriptionSession;
         }
 
         public async Task<int> CompleteAsync()

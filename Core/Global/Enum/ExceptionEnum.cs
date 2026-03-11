@@ -58,5 +58,6 @@ namespace SwimGo.Core.Global
         GroupMatchesMustBeCompleted = 48,
         InvalidGroupCount=49,
         ExceedTournamentTeamsNumber=50,
+        DayAlreadyHasSessions=51
     }
 }

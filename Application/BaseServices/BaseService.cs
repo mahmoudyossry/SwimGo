@@ -35,12 +35,12 @@ namespace SwimGo.Application.Services
         {
             var result = await repository.GetAllAsync(pagingInputDto);
 
-            var list = mapper.Map<IList<TGetAllDto>>(result.Item1);
+            var list = mapper.Map<IList<TGetAllDto>>(result.Items);
 
             var response = new PagingResultDto<TGetAllDto>
             {
                 Result = list,
-                Total = result.Item2
+                Total = result.TotalCount
             };
 
             return response;
@@ -134,12 +134,12 @@ namespace SwimGo.Application.Services
         {
             var result = await repository.GetAllAsync(pagingInputDto);
 
-            var list = mapper.Map<IList<TGetAllDto>>(result.Item1);
+            var list = mapper.Map<IList<TGetAllDto>>(result.Items);
 
             var response = new PagingResultDto<TGetAllDto>
             {
                 Result = list,
-                Total = result.Item2
+                Total = result.TotalCount
             };
 
             return response;

@@ -73,6 +73,12 @@ namespace SwimGo.Infrastructure.Data
         public DbSet<Permission> Permissions { get; set; }
         public DbSet<RolePermission> RolePermissions { get; set; }
         public DbSet<Club> Clubs { get; set; }
+        public DbSet<Coach> Coaches { get; set; }
+        public DbSet<Course> Courses { get; set; }
+        public DbSet<Payment> Payments { get; set; }
+        public DbSet<Player> Players { get; set; }
+        public DbSet<Subscription> Subscriptions { get; set; }
+        public DbSet<SubscriptionSession> SubscriptionSessions { get; set; }
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
@@ -87,6 +93,12 @@ namespace SwimGo.Infrastructure.Data
                 .WithMany(c => c.UserClubs)
                 .HasForeignKey(uc => uc.ClubId)
                 .OnDelete(DeleteBehavior.Cascade);
+
+            builder.Entity<SubscriptionSession>()
+                .HasOne(uc => (ApplicationUser)uc.AttendanceBy)
+                .WithMany(c => c.AttendanceSessions)
+                .HasForeignKey(uc => uc.AttendanceById)
+                .OnDelete(DeleteBehavior.Restrict);
 
             //builder.Entity<Player>()
             //   .HasOne(e => (ApplicationUser)e.AppUser)

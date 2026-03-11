@@ -1,4 +1,5 @@
-﻿using System;
+﻿using SwimGo.Core.Global.Enum;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -12,8 +13,9 @@ namespace SwimGo.Core.IDto
         int PageSize { get; set; }
         string OrderByField { get; set; }
         string OrderType { get; set; }
-        string Filter { get; set; }
-        public string HiddenFilter { get; set; }
-        public long? ClubId { get; set; }
+        string SearchTerm { get; set; }
+        string HiddenFilter { get; set; }
+        long? ClubId { get; set; }
+        bool? IsActive { get; set; }
     }
 }

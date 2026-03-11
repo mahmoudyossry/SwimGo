@@ -36,11 +36,11 @@ namespace SwimGo.Application.Mapper
                 .ForMember(m => m.Id, op => op.Ignore());
 
             CreateMap<ApplicationUser, UserDto>()
-                .ForMember(d => d.ClubName, o => o.MapFrom(s => string.Join(",",s.UserClubs.Select(c=>c.Club.ClubName))))
+                .ForMember(d => d.ClubName, o => o.MapFrom(s => string.Join(",",s.UserClubs.Select(c=>c.Club.Name))))
                 .ForMember(d=> d.TypeName, o => o.MapFrom(s => Enum.GetName(typeof(UserTypeEnum), s.Type)))
                 .ForMember(d=> d.UserRoleName, o => o.MapFrom(s =>string.Join(",", s.UserRoles.Select(r => r.Name))));
             CreateMap<ApplicationUser, UserAllDto>()
-                .ForMember(d => d.ClubName, o => o.MapFrom(s =>s.UserClubs.Count()>0? string.Join(",", s.UserClubs.Select(c => c.Club.ClubName)):"--"))
+                .ForMember(d => d.ClubName, o => o.MapFrom(s =>s.UserClubs.Count()>0? string.Join(",", s.UserClubs.Select(c => c.Club.Name)):"--"))
                 .ForMember(d => d.TypeName, o => o.MapFrom(s => Enum.GetName(typeof(UserTypeEnum), s.Type)));
                 
             CreateMap<UserUpdateDto, ApplicationUser>()
@@ -50,7 +50,7 @@ namespace SwimGo.Application.Mapper
             CreateMap<ApplicationUser, UserUpdateDto>();
 
             CreateMap<UserClub, UserClubDto>()
-                .ForMember(d => d.ClubName, o => o.MapFrom(s => s.Club == null ? "--" : s.Club.ClubName));
+                .ForMember(d => d.ClubName, o => o.MapFrom(s => s.Club == null ? "--" : s.Club.Name));
             CreateMap<UserClubDto, UserClub>();
 
             //identity userRoles
@@ -84,9 +84,17 @@ namespace SwimGo.Application.Mapper
             CreateMap<NotificationDto, Notification>().ReverseMap();
 
             CreateMap<Club, ClubDto>();
-            CreateMap<ClubDto, Club>().ForMember(x=>x.Rate,o=>o.Ignore());
-            CreateMap<Club, ClubAllDto>();
-            CreateMap<ClubImg, ClubImgDto>().ReverseMap();
+            CreateMap<ClubDto, Club>();
+            CreateMap<ClubDayoff, ClubDayoffDto>().ReverseMap();
+
+            CreateMap<Coach, CoachDto>()
+                .ForMember(d=>d.ClubName,o=>o.MapFrom(s=>s.Club.Name));
+            CreateMap<CoachDto, Coach>()
+                .ForMember(x => x.Courses, opt => opt.Ignore());
+
+
+            CreateMap<Course, CourseDto>();
+            CreateMap<CourseDto, Course>();
         }
     }
 }

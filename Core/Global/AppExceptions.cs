@@ -61,6 +61,7 @@ namespace SwimGo.Core.Global
             {48, "All groups matches must be completed before proceeding." },
             {49, "Invalid Groups Count" },
             {50, "Exceed Tournament Teams Number" },
+            {51, "Cannot add day off. Sessions already exist for this day" },
 
         };
     }

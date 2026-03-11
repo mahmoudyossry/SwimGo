@@ -6,9 +6,9 @@ using System.Threading.Tasks;
 
 namespace SwimGo.Core.Global.Enum
 {
-    public enum BookingTypeEnum :int
+    public enum GenderEnum : int
     {
-        Online = 1,
-        Cash=2,
+        Male = 1,
+        Female = 2
     }
 }

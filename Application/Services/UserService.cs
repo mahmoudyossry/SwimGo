@@ -57,17 +57,20 @@ namespace SwimGo.Application.Services
         {
             var query = userManager.Users.AsQueryable();
             query = query.Include(x => x.UserClubs).ThenInclude(x=>x.Club);
-            if (PagingInputDto.Filter != null)
+            query = query.Where(x => !x.IsDeleted &&
+                        (globalInfo.Type == UserTypeEnum.Admin || globalInfo.Type == UserTypeEnum.SubAdmin || x.UserClubs.Any(uc => globalInfo.AssignedClubs.Contains(uc.ClubId))));
+            if (PagingInputDto.SearchTerm != null)
             {
-                var filter = PagingInputDto.Filter;
+                var filter = PagingInputDto.SearchTerm;
                 query = query
                     .Where(u => u.UserName.Contains(filter) ||
                     u.Email.Contains(filter) ||
                     u.FullName.Contains(filter) ||
                     u.PhoneNumber.Contains(filter));
             }
-            //if (PagingInputDto.ClubId != null)
-            //    query = query.Where(x => x.ClubId == globalInfo.ClubId);
+
+            if (PagingInputDto.ClubId != null)
+                query = query.Where(x => x.UserClubs.Any(c=>c.ClubId == PagingInputDto.ClubId));
 
             if (PagingInputDto.TypeId != null)
                 query = query.Where(x => x.Type == (UserTypeEnum)PagingInputDto.TypeId);

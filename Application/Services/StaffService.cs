@@ -57,9 +57,9 @@ namespace SwimGo.Application.Services
         {
             var query = userManager.Users.AsQueryable();
             query = query.Include(x => x.UserClubs).ThenInclude(x=>x.Club);
-            if (PagingInputDto.Filter != null)
+            if (PagingInputDto.SearchTerm != null)
             {
-                var filter = PagingInputDto.Filter;
+                var filter = PagingInputDto.SearchTerm;
                 query = query
                     .Where(u=>u.UserName.Contains(filter)||
                     u.Email.Contains(filter)||
@@ -92,7 +92,7 @@ namespace SwimGo.Application.Services
         {
             var entity = await userManager.Users
                 .Include(x => x.UserRoles)
-                .FirstOrDefaultAsync(x => x.Id == id&& x.UserClubs.Any(uc =>globalInfo.AssignedClubs.Contains(uc.ClubId)));
+                .FirstOrDefaultAsync(x => x.Id == id && x.UserClubs.Any(uc =>globalInfo.AssignedClubs.Contains(uc.ClubId)));
             var response = mapper.Map<UserDto>(entity);
 
             return response;

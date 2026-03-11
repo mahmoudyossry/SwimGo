@@ -56,15 +56,6 @@ namespace SwimGo.API.Controllers
             return Ok (await authenticateService.Login(model));
         }
 
-        [HttpPost]
-        [Route("[action]")]
-        public async Task<ActionResult<TokenDto>> AppLogin([FromBody] LoginDto model)
-        {
-            return new JsonResult(await authenticateService.AppLogin(model));
-        }
-
-
-
         [HttpGet]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [Route("[action]")]

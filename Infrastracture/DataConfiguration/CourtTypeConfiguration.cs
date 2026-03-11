@@ -14,21 +14,21 @@ namespace SwimGo.Infrastructure.DataConfiguration
     {
         public void Configure(EntityTypeBuilder<CourtType> builder)
         {
-            builder.ToTable("CourtTypes");
-            builder.HasData
-            (
-                new CourtType()
-                {
-                    Id = 1,
-                    NameAr="كرة قدم",
-                    NameEn="Football"
-                },new CourtType()
-                {
-                    Id = 2,
-                    NameAr="بادل",
-                    NameEn="Padel"
-                }
-            );
+            //builder.ToTable("CourtTypes");
+            //builder.HasData
+            //(
+            //    new CourtType()
+            //    {
+            //        Id = 1,
+            //        NameAr="كرة قدم",
+            //        NameEn="Football"
+            //    },new CourtType()
+            //    {
+            //        Id = 2,
+            //        NameAr="بادل",
+            //        NameEn="Padel"
+            //    }
+            //);
         }
     }
 }

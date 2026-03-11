@@ -12,10 +12,7 @@ namespace SwimGo.Application.Services.Interfaces
 {
     public interface IClubService : IService<Club,ClubDto,ClubDto>
     {
-        Task<ClubDto> GetByIdForPlayer(long id, long courtType);
-        Task<PagingResultDto<ClubAllDto>> PlayerSearch(ICourtPagingInputDto pagingInputDto);
-        Task<PagingResultDto<ClubAllDto>> GetAllFavourite(ICourtPagingInputDto pagingInputDto);
-        Task<bool> RemoveFavourite(long id);
-        Task<bool> AddToFavourite(long id);
+        Task<bool> IsDateHasSessions(long clubId, DateTime date, bool isWeekly);
+
     }
 }

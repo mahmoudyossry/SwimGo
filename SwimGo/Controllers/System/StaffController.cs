@@ -22,6 +22,7 @@ namespace SwimGo.API.Controllers
         [HttpGet]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [Route("[action]")]
+        [AppAuthorize(Permissions = "Staff")]
         public async Task<PagingResultDto<UserAllDto>> GetAll([FromQuery] UserPagingInputDto pagingInputDto)
         {
             return await StaffService.GetAll(pagingInputDto);

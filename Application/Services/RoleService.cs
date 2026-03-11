@@ -53,9 +53,9 @@ namespace SwimGo.Application.Services
             var query = roleManager.Roles.AsQueryable();
             query = query.Where(x=>(globalInfo.Type == UserTypeEnum.Admin|| globalInfo.Type == UserTypeEnum.SubAdmin)
                             ||(x.IsShared)||(globalInfo.AssignedClubs.Any(y=>y==x.ClubId)));
-            if (PagingInputDto.Filter != null)
+            if (PagingInputDto.SearchTerm != null)
             {
-                var filter = PagingInputDto.Filter;
+                var filter = PagingInputDto.SearchTerm;
                 query = query.Where(u => u.Name.Contains(filter));
             }
             

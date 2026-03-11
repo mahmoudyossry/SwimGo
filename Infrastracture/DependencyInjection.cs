@@ -62,6 +62,11 @@ namespace SwimGo.Infrastructure
             services.AddScoped<GlobalInfo>();
             services.AddScoped<INotificationRepository, NotificationRepository>();
             services.AddScoped<INotification, NotificationContext>();
+
+            services.AddScoped<IClubRepository, ClubRepository>();
+            services.AddScoped<ICoachRepository, CoachRepository>();
+
+
             services.AddScoped(typeof(IPasswordHasher<>), typeof(PasswordHasher<>));
             services.AddScoped<PermissionConfiguration>();
             services.AddScoped<RoleConfiguration>();

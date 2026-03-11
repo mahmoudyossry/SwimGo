@@ -12,6 +12,5 @@ namespace SwimGo.Application.Services.Interfaces
     public interface IAuthenticateService
     {
         Task<object> Login(LoginDto model);
-        Task<object> AppLogin(LoginDto model);
     }
 }

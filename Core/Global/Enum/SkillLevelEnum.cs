@@ -6,11 +6,10 @@ using System.Threading.Tasks;
 
 namespace SwimGo.Core.Global.Enum
 {
-    public enum PaymentSourceEnum :int
+    public enum SkillLevelEnum : int
     {
-        InstaPay = 1,
-        EtisalatCash=2,
-        VodafoneCash=3,
-        UnKnown=4
+        Beginner = 1,
+        Intermediate = 2,
+        Advanced = 3
     }
 }

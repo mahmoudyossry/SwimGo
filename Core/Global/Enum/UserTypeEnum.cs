@@ -9,9 +9,10 @@ namespace SwimGo.Core.Global.Enum
     public enum UserTypeEnum :int
     {
         Admin = 1,
-        Manager=2,
-        Staff=3,
-        Player=4,
-        SubAdmin=5
+        SubAdmin=2,
+        Manager=3,
+        Staff=4,
+        Player=5,
+        Coach=6,
     }
 }

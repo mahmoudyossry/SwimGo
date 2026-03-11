@@ -22,6 +22,9 @@ namespace SwimGo.Application
             services.AddScoped<IEmailService, EmailService>();
             services.AddScoped<IHangFireService, HangFireService>();
 
+            services.AddScoped<IClubService, ClubService>();
+            services.AddScoped<ICoachService, CoachService>();
+
             services.AddScoped(typeof(IService<,,>), typeof(BaseService<,,>));
             services.AddScoped(typeof(IFileService), typeof(FileService));
             //services.AddSingleton(typeof(AppSettingsConfiguration));

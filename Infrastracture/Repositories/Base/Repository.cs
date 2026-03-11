@@ -34,17 +34,19 @@ namespace SwimGo.Infrastructure.Repositories.Base
             return entity;
         }
 
-        public virtual async Task DeleteAsync(T entity)
+        public virtual Task DeleteAsync(T entity)
         {
             dbSet.Remove(entity);
+            return Task.CompletedTask;
         }
 
-        public virtual async Task DeleteAsync(IEnumerable<T> entities)
+        public virtual Task DeleteAsync(IEnumerable<T> entities)
         {
             dbSet.RemoveRange(entities);
+            return Task.CompletedTask;
         }
 
-        public virtual async Task<Tuple<ICollection<T>, int>> GetAllAsync(IPagingInputDto pagingInputDto)
+        public virtual async Task<Core.Repositories.Base.PagedResult<T>> GetAllAsync(IPagingInputDto pagingInputDto)
         {
             var query = dbSet.AsQueryable();
 
@@ -53,30 +55,49 @@ namespace SwimGo.Infrastructure.Repositories.Base
                 query = query.Where(pagingInputDto.HiddenFilter);
             }
 
-            if (pagingInputDto.Filter != null)
+            if (!string.IsNullOrWhiteSpace(pagingInputDto.SearchTerm))
             {
-                var props = typeof(T).GetProperties().Where(prop => Attribute.IsDefined(prop, typeof(FilterAttribute)));
-                var condition = "";
+                var props = typeof(T)
+                    .GetProperties()
+                    .Where(prop =>
+                        Attribute.IsDefined(prop, typeof(FilterAttribute)) &&
+                        prop.PropertyType == typeof(string));
+
+                var conditions = new List<string>();
+
                 foreach (var p in props)
                 {
-                    condition = (condition == "" ? condition : condition + " || ") + p.Name + ".Contains(@0)";
+                    conditions.Add($"{p.Name}.Contains(@0)");
                 }
 
-                query = query.Where(condition, pagingInputDto.Filter);
+                if (conditions.Any())
+                {
+                    var condition = string.Join(" OR ", conditions);
+                    query = query.Where(condition, pagingInputDto.SearchTerm);
+                }
             }
 
-            var order = query.OrderBy(pagingInputDto.OrderByField + " " + pagingInputDto.OrderType);
+            var orderExpression = $"{pagingInputDto.OrderByField} {pagingInputDto.OrderType}";
+            var order = query.OrderBy(orderExpression);
 
             var page = order.Skip((pagingInputDto.PageNumber * pagingInputDto.PageSize) - pagingInputDto.PageSize).Take(pagingInputDto.PageSize);
 
             var total = await query.CountAsync();
-
-            return new Tuple<ICollection<T>, int>(await page.ToListAsync(), total);
+            return new Core.Repositories.Base.PagedResult<T>
+            {
+                Items = await page.ToListAsync(),
+                TotalCount = total
+            };
         }
 
         public virtual async Task<T> GetByIdAsync(long id)
         {
             return await context.Set<T>().FindAsync(id);
+        }
+        public Task UpdateAsync(T entity)
+        {
+            dbSet.Update(entity);
+            return Task.CompletedTask;
         }
 
         public virtual IQueryable<T> AsQueryable()

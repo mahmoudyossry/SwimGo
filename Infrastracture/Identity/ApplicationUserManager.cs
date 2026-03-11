@@ -123,7 +123,7 @@ namespace SwimGo.Infrastructure.Identity
         public async Task<ApplicationUser> GetUserByPhoneAsync(string phoneNumber)
         {
             var context = GetContext();
-            return await context.Users.FirstOrDefaultAsync(x => x.PhoneNumber == phoneNumber&&x.Type!=Core.Global.Enum.UserTypeEnum.Player);
+            return await context.Users.FirstOrDefaultAsync(x => x.PhoneNumber == phoneNumber&&!x.IsDeleted);
         }
         public async Task<ApplicationUser> GetPlayerByEmailAsync(string email)
         {

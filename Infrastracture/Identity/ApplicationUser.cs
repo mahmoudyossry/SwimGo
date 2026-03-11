@@ -22,6 +22,7 @@ namespace SwimGo.Infrastructure.Identity
 
         public ICollection<ApplicationRole> UserRoles { get; set; }
         public ICollection<UserClub> UserClubs { get; set; }
+        public ICollection<SubscriptionSession> AttendanceSessions { get; set; }
 
     }
 }

@@ -49,7 +49,7 @@ namespace SwimGo.Infrastructure.Repositories
         {
             var query = dbSet.AsQueryable();
 
-            if (pagingInputDto.Filter != null)
+            if (pagingInputDto.SearchTerm != null)
             {
                 var props = typeof(RolePermission).GetProperties().Where(prop => Attribute.IsDefined(prop, typeof(FilterAttribute)));
                 var condition = "";
@@ -58,7 +58,7 @@ namespace SwimGo.Infrastructure.Repositories
                     condition = (condition == "" ? condition : condition + " || ") + p.Name + ".Contains(@0)";
                 }
 
-                query = query.Where(condition, pagingInputDto.Filter);
+                query = query.Where(condition, pagingInputDto.SearchTerm);
             }
 
             var order = query.OrderBy(pagingInputDto.OrderByField + " " + pagingInputDto.OrderType);
