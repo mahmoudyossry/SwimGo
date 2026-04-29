@@ -19,16 +19,17 @@ namespace SwimGo.Application.Services.Interfaces
         Task<TDto> Update(TDto input);
     }
 
-    public interface IService<TEntity, TDto, TUpdatDto, TGetAllDto>
+    public interface IService<TEntity, TDto,TCreateDto, TUpdateDto, TGetAllDto>
     where TEntity : class
     where TDto : class
-    where TUpdatDto : class
+    where TCreateDto : class
+    where TUpdateDto : class
     where TGetAllDto : class
     {
         Task<PagingResultDto<TGetAllDto>> GetAll(PagingInputDto pagingInputDto);
         Task<TDto> GetById(long id);
         Task Delete(long id);
-        Task<TDto> Create(TDto input);
-        Task<TDto> Update(TUpdatDto input);
+        Task<TDto> Create(TCreateDto input);
+        Task<TDto> Update(TUpdateDto input);
     }
 }

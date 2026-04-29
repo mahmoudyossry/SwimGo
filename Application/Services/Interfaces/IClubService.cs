@@ -12,7 +12,6 @@ namespace SwimGo.Application.Services.Interfaces
 {
     public interface IClubService : IService<Club,ClubDto,ClubDto>
     {
-        Task<bool> IsDateHasSessions(long clubId, DateTime date, bool isWeekly);
 
     }
 }

@@ -363,6 +363,110 @@ namespace SwimGo.Infrastracture.Migrations
                             Desc = "Coach.Delete",
                             Name = "Coach.Delete",
                             Show = true
+                        },
+                        new
+                        {
+                            Id = 26L,
+                            CategoryName = "Subscriptions",
+                            Desc = "Subscription",
+                            Name = "Subscription",
+                            Show = true
+                        },
+                        new
+                        {
+                            Id = 27L,
+                            CategoryName = "Subscriptions",
+                            Desc = "Subscription.Create",
+                            Name = "Subscription.Create",
+                            Show = true
+                        },
+                        new
+                        {
+                            Id = 28L,
+                            CategoryName = "Subscriptions",
+                            Desc = "Subscription.Update",
+                            Name = "Subscription.Update",
+                            Show = true
+                        },
+                        new
+                        {
+                            Id = 29L,
+                            CategoryName = "Subscriptions",
+                            Desc = "Subscription.Delete",
+                            Name = "Subscription.Delete",
+                            Show = true
+                        },
+                        new
+                        {
+                            Id = 30L,
+                            CategoryName = "Players",
+                            Desc = "Player",
+                            Name = "Player",
+                            Show = true
+                        },
+                        new
+                        {
+                            Id = 31L,
+                            CategoryName = "Players",
+                            Desc = "Player.Create",
+                            Name = "Player.Create",
+                            Show = true
+                        },
+                        new
+                        {
+                            Id = 32L,
+                            CategoryName = "Players",
+                            Desc = "Player.Update",
+                            Name = "Player.Update",
+                            Show = true
+                        },
+                        new
+                        {
+                            Id = 33L,
+                            CategoryName = "Players",
+                            Desc = "Player.Delete",
+                            Name = "Player.Delete",
+                            Show = true
+                        },
+                        new
+                        {
+                            Id = 34L,
+                            CategoryName = "Courses",
+                            Desc = "Course",
+                            Name = "Course",
+                            Show = true
+                        },
+                        new
+                        {
+                            Id = 35L,
+                            CategoryName = "Courses",
+                            Desc = "Course.Create",
+                            Name = "Course.Create",
+                            Show = true
+                        },
+                        new
+                        {
+                            Id = 36L,
+                            CategoryName = "Courses",
+                            Desc = "Course.Update",
+                            Name = "Course.Update",
+                            Show = true
+                        },
+                        new
+                        {
+                            Id = 37L,
+                            CategoryName = "Courses",
+                            Desc = "Course.Delete",
+                            Name = "Course.Delete",
+                            Show = true
+                        },
+                        new
+                        {
+                            Id = 38L,
+                            CategoryName = "Payments",
+                            Desc = "Payment",
+                            Name = "Payment",
+                            Show = true
                         });
                 });
 
@@ -591,6 +695,9 @@ namespace SwimGo.Infrastracture.Migrations
 
                     b.Property<int>("AgeGroup")
                         .HasColumnType("int");
+
+                    b.Property<bool>("CalcBestPrice")
+                        .HasColumnType("bit");
 
                     b.Property<long>("ClubId")
                         .HasColumnType("bigint");
@@ -935,6 +1042,9 @@ namespace SwimGo.Infrastracture.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
 
+                    b.Property<long>("ClubId")
+                        .HasColumnType("bigint");
+
                     b.Property<long>("CourseId")
                         .HasColumnType("bigint");
 
@@ -1009,6 +1119,8 @@ namespace SwimGo.Infrastracture.Migrations
                         .HasColumnOrder(4);
 
                     b.HasKey("Id");
+
+                    b.HasIndex("ClubId");
 
                     b.HasIndex("CourseId");
 
@@ -1513,6 +1625,12 @@ namespace SwimGo.Infrastracture.Migrations
 
             modelBuilder.Entity("SwimGo.Core.Entities.Subscription", b =>
                 {
+                    b.HasOne("SwimGo.Core.Entities.Club", "Club")
+                        .WithMany()
+                        .HasForeignKey("ClubId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.HasOne("SwimGo.Core.Entities.Course", "Course")
                         .WithMany()
                         .HasForeignKey("CourseId")
@@ -1524,6 +1642,8 @@ namespace SwimGo.Infrastracture.Migrations
                         .HasForeignKey("PlayerId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Club");
 
                     b.Navigation("Course");
 

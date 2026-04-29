@@ -22,6 +22,7 @@ namespace SwimGo.Core.Entities
         public DateTime? EndDate { get; set; }
         public int? SessionCount { get; set; }
         public bool IsActive { get; set; }
+        public bool CalcBestPrice { get; set; }
         public int Level { get; set; }
         public int AgeGroup { get; set; }
         public int Gender { get; set; }

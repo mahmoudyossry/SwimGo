@@ -55,15 +55,6 @@ namespace SwimGo.API.Controllers
             await service.Update(input);
         }
 
-        [HttpGet]
-        [ProducesResponseType(StatusCodes.Status200OK)]
-        [Route("[action]")]
-        [AppAuthorize]
-        public async Task IsDateHasSessions(long clubId, DateTime date, bool isWeekly)
-        {
-            await service.IsDateHasSessions(clubId,date,isWeekly);
-        }
-
         [HttpPost]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [Route("[action]")]

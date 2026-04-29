@@ -26,6 +26,6 @@ namespace SwimGo.Application.Dto
         public DateTime WorkingFrom { get; set; }
         public DateTime WorkingTo { get; set; }
         public float Rate { get; set; }
-        public ICollection<ClubDayoff> ClubDaysoff { get; set; }
+        public ICollection<ClubDayoffDto> ClubDaysoff { get; set; }
     }
 }

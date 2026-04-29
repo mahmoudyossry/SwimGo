@@ -58,6 +58,16 @@ namespace SwimGo.Core.Global
         GroupMatchesMustBeCompleted = 48,
         InvalidGroupCount=49,
         ExceedTournamentTeamsNumber=50,
-        DayAlreadyHasSessions=51
+        DayAlreadyHasSessions=51,
+        SubscriptionScheduleRequired= 52,
+        SessionOutsideSubscriptionPeriod = 53,
+        InvalidSessionTime = 54,
+        ClubHasDayOff = 55,
+        CourseHasDayOff = 56,
+        InvalidSessionsCount = 57,
+        CourseNotExist = 58,
+        InvalidSubscriptionSchedule = 59,
+        InvalidCourseScheduleSession = 60,
+        CoursePricePlanNotFound=61
     }
 }

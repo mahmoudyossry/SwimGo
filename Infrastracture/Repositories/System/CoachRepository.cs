@@ -33,8 +33,8 @@ namespace SwimGo.Infrastructure.Repositories
         {
             var query = dbSet.AsQueryable().AsNoTracking();
             query =query.Where(x => !x.IsDeleted &&
-                        (globalInfo.Type == UserTypeEnum.Admin || globalInfo.Type == UserTypeEnum.SubAdmin || globalInfo.AssignedClubs.Any(y => y == x.Id)));
-
+                        (globalInfo.Type == UserTypeEnum.Admin || globalInfo.Type == UserTypeEnum.SubAdmin || globalInfo.AssignedClubs.Any(y => y == x.ClubId)));
+            query = query.Include(x => x.Club);
             if (pagingInputDto.HiddenFilter != null)
             {
                 query = query.Where(pagingInputDto.HiddenFilter);

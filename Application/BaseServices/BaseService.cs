@@ -109,10 +109,11 @@ namespace SwimGo.Application.Services
 
     }
 
-    public class BaseService<TEntity, TDto, TUpdatDto, TGetAllDto> : IService<TEntity, TDto, TUpdatDto, TGetAllDto>
+    public class BaseService<TEntity, TDto,TCreateDto, TUpdateDto, TGetAllDto> : IService<TEntity, TDto,TCreateDto, TUpdateDto, TGetAllDto>
     where TEntity : class
     where TDto : EntityDto
-    where TUpdatDto : EntityDto
+    where TCreateDto : EntityDto
+    where TUpdateDto : EntityDto
     where TGetAllDto : class
     {
         private readonly IUnitOfWork unitOfWork;
@@ -175,7 +176,7 @@ namespace SwimGo.Application.Services
             await unitOfWork.CompleteAsync();
         }
 
-        public virtual async Task<TDto> Create(TDto input)
+        public virtual async Task<TDto> Create(TCreateDto input)
         {
             var employeeEntitiy = mapper.Map<TEntity>(input);
             if (employeeEntitiy is null)
@@ -190,7 +191,7 @@ namespace SwimGo.Application.Services
             return response;
         }
 
-        public virtual async Task<TDto> Update(TUpdatDto input)
+        public virtual async Task<TDto> Update(TUpdateDto input)
         {
             var entitiy = await repository.GetByIdAsync(input.Id);
 

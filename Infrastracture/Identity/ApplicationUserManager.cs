@@ -18,29 +18,18 @@ namespace SwimGo.Infrastructure.Identity
 {
     public class ApplicationUserManager : UserManager<ApplicationUser>
     {
-        private UserStore<ApplicationUser, ApplicationRole, SwimGoContext, string, IdentityUserClaim<string>
-            , IdentityUserRole<string>, IdentityUserLogin<string>, IdentityUserToken<string>
-            , IdentityRoleClaim<string>>
-            _store;
+        private readonly SwimGoContext _context;
         private readonly GlobalInfo globalInfo;
 
-        public ApplicationUserManager(IUserStore<ApplicationUser> store,GlobalInfo globalInfo, IOptions<IdentityOptions> optionsAccessor, IPasswordHasher<ApplicationUser> passwordHasher, IEnumerable<IUserValidator<ApplicationUser>> userValidators, IEnumerable<IPasswordValidator<ApplicationUser>> passwordValidators, ILookupNormalizer keyNormalizer, IdentityErrorDescriber errors, IServiceProvider services, ILogger<UserManager<ApplicationUser>> logger) : base(store, optionsAccessor, passwordHasher, userValidators, passwordValidators, keyNormalizer, errors, services, logger)
+        public ApplicationUserManager(IUserStore<ApplicationUser> store, SwimGoContext context, GlobalInfo globalInfo, IOptions<IdentityOptions> optionsAccessor, IPasswordHasher<ApplicationUser> passwordHasher, IEnumerable<IUserValidator<ApplicationUser>> userValidators, IEnumerable<IPasswordValidator<ApplicationUser>> passwordValidators, ILookupNormalizer keyNormalizer, IdentityErrorDescriber errors, IServiceProvider services, ILogger<UserManager<ApplicationUser>> logger) : base(store, optionsAccessor, passwordHasher, userValidators, passwordValidators, keyNormalizer, errors, services, logger)
         {
             this.globalInfo = globalInfo;
-        }
-
-        private SwimGoContext GetContext()
-        {
-            _store = (UserStore<ApplicationUser, ApplicationRole, SwimGoContext, string, IdentityUserClaim<string>,
-                    IdentityUserRole<string>, IdentityUserLogin<string>, IdentityUserToken<string>, IdentityRoleClaim<string>>)this.Store;
-
-            var context = _store.Context;
-            return context;
+            this._context = context;
         }
 
         public async Task<bool> UserHasAccess(string userId, string permmisions)
         {
-            var context = GetContext();
+            var context = _context;
 
             //check if curr user has admin role
             bool isAdminUser = await IsAdminAsync(userId);
@@ -66,7 +55,7 @@ namespace SwimGo.Infrastructure.Identity
 
         public async Task<string[]> GetUserPermission(string userId)
         {
-            var context = GetContext();
+            var context = _context;
             string[] permissions = Array.Empty<string>();
 
             //check if curr user has admin role
@@ -99,7 +88,7 @@ namespace SwimGo.Infrastructure.Identity
 
         private async Task<bool> IsAdminAsync(string userId)
         {
-            var context = GetContext();
+            var context =  _context;
             return await context.Roles
                     .Join(context.UserRoles,
                         role => role.Id,
@@ -111,46 +100,46 @@ namespace SwimGo.Infrastructure.Identity
 
         public async Task<ApplicationUser> GetUserByIdAsync(string Id)
         {
-            var context = GetContext();
+            var context =  _context;
             return await context.Users.FirstOrDefaultAsync(x => x.Id == Id);
         }
 
         public async Task<ApplicationUser> GetPlayerByPhoneAsync(string phoneNumber)
         {
-            var context = GetContext();
+            var context =  _context;
             return await context.Users.FirstOrDefaultAsync(x => x.PhoneNumber == phoneNumber&&x.Type==Core.Global.Enum.UserTypeEnum.Player);
         }
         public async Task<ApplicationUser> GetUserByPhoneAsync(string phoneNumber)
         {
-            var context = GetContext();
+            var context =  _context;
             return await context.Users.FirstOrDefaultAsync(x => x.PhoneNumber == phoneNumber&&!x.IsDeleted);
         }
         public async Task<ApplicationUser> GetPlayerByEmailAsync(string email)
         {
-            var context = GetContext();
+            var context =  _context;
             return await context.Users.Include(x=>x.UserClubs)
                 .FirstOrDefaultAsync(x => x.IsActive && !x.IsDeleted && x.NormalizedEmail == email.Normalize()&&x.Type==Core.Global.Enum.UserTypeEnum.Player);
         }
         public async Task<ApplicationUser> GetPlayerByExetrnalIdAsync(string externalId)
         {
-            var context = GetContext();
+            var context =  _context;
             return await context.Users.FirstOrDefaultAsync(x => x.ExternalUserId == externalId&&x.Type==Core.Global.Enum.UserTypeEnum.Player);
         }
         public async Task<bool> UserIsExist(string Id)
         {
-            var context = GetContext();
+            var context =  _context;
             return await context.Users.AnyAsync(x => x.Id == Id);
         }
         public async Task<string> GetUserNameByIdAsync(string Id)
         {
-            var context = GetContext();
+            var context =  _context;
             var user= await context.Users.FirstOrDefaultAsync(x => x.Id == Id);
             return user?.FullName;
         }
 
         public async Task<(ApplicationUser, string[])> GetUserSession(string userId)
         {
-            var context = GetContext();
+            var context =  _context;
 
             var permissions = await GetUserPermission(userId);
 
@@ -163,7 +152,7 @@ namespace SwimGo.Infrastructure.Identity
         }
         public async Task<ApplicationUser[]> GetUsersPermission(string permission)
         {
-            var context = GetContext();
+            var context =  _context;
 
             return await context.Users
                 .Where(user =>
@@ -175,7 +164,7 @@ namespace SwimGo.Infrastructure.Identity
         }
         public async Task<ApplicationUser[]> GetUsersInClub(long clubId)
         {
-            var context = GetContext();
+            var context =  _context;
 
             return await context.Users
                 .Where(user =>user.UserClubs.Any(y => y.ClubId == clubId))
@@ -183,7 +172,7 @@ namespace SwimGo.Infrastructure.Identity
         }
         public async Task<ApplicationUser[]> GetSwimGoStaff()
         {
-            var context = GetContext();
+            var context =  _context;
 
             return await context.Users
                 .Where(user =>user.Type==Core.Global.Enum.UserTypeEnum.Admin || user.Type == Core.Global.Enum.UserTypeEnum.SubAdmin)
@@ -191,7 +180,7 @@ namespace SwimGo.Infrastructure.Identity
         }
         public async Task<ApplicationUser[]> GetUsersInClubOrPermission(long clubId,string permission)
         {
-            var context = GetContext();
+            var context =  _context;
 
             return await context.Users
                 .Where(user => user.UserClubs.Any(y => y.ClubId == clubId) || user.UserRoles.Any(role => role.IsAdmin == true) ||
@@ -203,7 +192,7 @@ namespace SwimGo.Infrastructure.Identity
 
         public async Task<bool> IsStopped(string userId)
         {
-            var context = GetContext();
+            var context =  _context;
             var user= await context.Users
                 .FirstOrDefaultAsync(x => x.Id == userId);
 

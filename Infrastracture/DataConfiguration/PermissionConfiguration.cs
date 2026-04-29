@@ -210,6 +210,110 @@ namespace SwimGo.Infrastructure.DataConfiguration
                     Desc = "Coach.Delete",
                     CategoryName = "Coaches",
                     Show = true
+                },
+                new Permission()
+                {
+                    Id = 26,
+                    Name = "Subscription",
+                    Desc = "Subscription",
+                    CategoryName = "Subscriptions",
+                    Show = true
+                },
+                new Permission()
+                {
+                    Id = 27,
+                    Name = "Subscription.Create",
+                    Desc = "Subscription.Create",
+                    CategoryName = "Subscriptions",
+                    Show = true
+                },
+                new Permission()
+                {
+                    Id = 28,
+                    Name = "Subscription.Update",
+                    Desc = "Subscription.Update",
+                    CategoryName = "Subscriptions",
+                    Show = true
+                },
+                new Permission()
+                {
+                    Id = 29,
+                    Name = "Subscription.Delete",
+                    Desc = "Subscription.Delete",
+                    CategoryName = "Subscriptions",
+                    Show = true
+                },
+                new Permission()
+                {
+                    Id = 30,
+                    Name = "Player",
+                    Desc = "Player",
+                    CategoryName = "Players",
+                    Show = true
+                },
+                new Permission()
+                {
+                    Id = 31,
+                    Name = "Player.Create",
+                    Desc = "Player.Create",
+                    CategoryName = "Players",
+                    Show = true
+                },
+                new Permission()
+                {
+                    Id = 32,
+                    Name = "Player.Update",
+                    Desc = "Player.Update",
+                    CategoryName = "Players",
+                    Show = true
+                },
+                new Permission()
+                {
+                    Id = 33,
+                    Name = "Player.Delete",
+                    Desc = "Player.Delete",
+                    CategoryName = "Players",
+                    Show = true
+                },
+                new Permission()
+                {
+                    Id = 34,
+                    Name = "Course",
+                    Desc = "Course",
+                    CategoryName = "Courses",
+                    Show = true
+                },
+                new Permission()
+                {
+                    Id = 35,
+                    Name = "Course.Create",
+                    Desc = "Course.Create",
+                    CategoryName = "Courses",
+                    Show = true
+                },
+                new Permission()
+                {
+                    Id = 36,
+                    Name = "Course.Update",
+                    Desc = "Course.Update",
+                    CategoryName = "Courses",
+                    Show = true
+                },
+                new Permission()
+                {
+                    Id = 37,
+                    Name = "Course.Delete",
+                    Desc = "Course.Delete",
+                    CategoryName = "Courses",
+                    Show = true
+                },
+                new Permission()
+                {
+                    Id = 38,
+                    Name = "Payment",
+                    Desc = "Payment",
+                    CategoryName = "Payments",
+                    Show = true
                 }
             );
         }

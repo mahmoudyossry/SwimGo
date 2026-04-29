@@ -78,7 +78,7 @@ namespace SwimGo.API.Controllers
         [HttpGet]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [Route("[action]")]
-        [AppAuthorize(Permissions = "Permission")]
+        [AppAuthorize(Permissions = "Role")]
         public async Task<IList<PermissionDto>> GetAllPermissions()
         {
             return await roleService.GetAllPermissions();
@@ -86,7 +86,7 @@ namespace SwimGo.API.Controllers
         [HttpGet]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [Route("[action]")]
-        [AppAuthorize(Permissions = "Permission")]
+        [AppAuthorize(Permissions = "Role")]
         public async Task<IList<PermissionTreeDto>> GetAllPermissionsTree()
         {
             return await roleService.GetAllPermissionsTree();

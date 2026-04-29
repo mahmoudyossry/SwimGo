@@ -16,6 +16,7 @@ namespace SwimGo.Application
             services.AddSingleton(config);
             services.AddScoped<IUserService, UserService>();
             services.AddScoped<IStaffService, StaffService>();
+            services.AddScoped<IRoleService, RoleService>();
             services.AddScoped<IAuthenticateService, AuthenticateService>();
             services.AddScoped<INotificationService, NotificationService>();
             services.AddScoped<ILookupService, LookupService>();
@@ -24,6 +25,10 @@ namespace SwimGo.Application
 
             services.AddScoped<IClubService, ClubService>();
             services.AddScoped<ICoachService, CoachService>();
+            services.AddScoped<IPlayerService, PlayerService>();
+            services.AddScoped<ICourseService, CourseService>();
+            services.AddScoped<ISubscriptionService, SubscriptionService>();
+            services.AddScoped<IPaymentService, PaymentService>();
 
             services.AddScoped(typeof(IService<,,>), typeof(BaseService<,,>));
             services.AddScoped(typeof(IFileService), typeof(FileService));

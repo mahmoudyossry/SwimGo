@@ -25,6 +25,10 @@ namespace SwimGo.Infrastructure.UnitOfWorks
         public INotificationRepository Notification { get; }
         public IClubRepository Club { get; }
         public ICoachRepository Coach { get; }
+        public IPlayerRepository Player { get; }
+        public ICourseRepository Course { get; }
+        public ISubscriptionRepository Subscription { get; }
+        public IPaymentRepository Payment { get; }
         public IRepository<SubscriptionSession> SubscriptionSession { get; }
 
         public UnitOfWork(SwimGoContext _context
@@ -32,6 +36,10 @@ namespace SwimGo.Infrastructure.UnitOfWorks
             , INotificationRepository Notification
             , IClubRepository Club
             , ICoachRepository Coach
+            , IPlayerRepository Player
+            , ICourseRepository Course
+            , ISubscriptionRepository Subscription
+            , IPaymentRepository Payment
             , IRepository<SubscriptionSession> SubscriptionSession
             )
         {
@@ -41,6 +49,10 @@ namespace SwimGo.Infrastructure.UnitOfWorks
             this.Notification = Notification;
             this.Club = Club;
             this.Coach = Coach;
+            this.Player = Player;
+            this.Course = Course;
+            this.Subscription = Subscription;
+            this.Payment = Payment;
             this.SubscriptionSession = SubscriptionSession;
         }
 

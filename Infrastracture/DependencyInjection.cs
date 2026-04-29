@@ -65,6 +65,10 @@ namespace SwimGo.Infrastructure
 
             services.AddScoped<IClubRepository, ClubRepository>();
             services.AddScoped<ICoachRepository, CoachRepository>();
+            services.AddScoped<IPlayerRepository, PlayerRepository>();
+            services.AddScoped<ICourseRepository, CourseRepository>();
+            services.AddScoped<ISubscriptionRepository, SubscriptionRepository>();
+            services.AddScoped<IPaymentRepository, PaymentRepository>();
 
 
             services.AddScoped(typeof(IPasswordHasher<>), typeof(PasswordHasher<>));

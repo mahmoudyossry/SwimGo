@@ -16,10 +16,14 @@ namespace SwimGo.Application.Dto
         public DateTime? EndDate { get; set; }
         public int? SessionCount { get; set; }
         public bool IsActive { get; set; }
+        public bool CalcBestPrice { get; set; }
         public int Level { get; set; }
         public int AgeGroup { get; set; }
         public int Gender { get; set; }
         public int MinAllowedSessionCount { get; set; }
         public int MaxPlayersPerSlot { get; set; }
+        public ICollection<CourseScheduleDto> CourseSchedule { get; set; }
+        public ICollection<CoursePricePlanDto> CoursePricePlan { get; set; }
+        public ICollection<CourseDayOffDto> CourseDaysOff { get; set; }
     }
 }

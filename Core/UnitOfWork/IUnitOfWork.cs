@@ -17,6 +17,10 @@ namespace SwimGo.Core.UnitOfWork
         INotificationRepository Notification { get; }
         IClubRepository Club { get; }
         ICoachRepository Coach { get; }
+        IPlayerRepository Player { get; }
+        ICourseRepository Course { get; }
+        ISubscriptionRepository Subscription { get; }
+        IPaymentRepository Payment { get; }
         IRepository<SubscriptionSession> SubscriptionSession { get; }
         
         Task<int> CompleteAsync();

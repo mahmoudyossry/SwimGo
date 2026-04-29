@@ -92,9 +92,39 @@ namespace SwimGo.Application.Mapper
             CreateMap<CoachDto, Coach>()
                 .ForMember(x => x.Courses, opt => opt.Ignore());
 
+            CreateMap<Player, PlayerDto>()
+                .ForMember(d=>d.ClubName,o=>o.MapFrom(s=>s.Club.Name));
+            CreateMap<PlayerDto, Player>()
+                .ForMember(x => x.Subscriptions, opt => opt.Ignore());
+            CreateMap<PlayerCreateDto, Player>();
 
-            CreateMap<Course, CourseDto>();
+
+            CreateMap<Course, CourseDto>()
+                .ForMember(d => d.CoachName, o => o.MapFrom(s => s.Coach.FullName))
+                .ForMember(d => d.ClubName, o => o.MapFrom(s => s.Club.Name));
             CreateMap<CourseDto, Course>();
+                //.ForMember(d => d.CourseDaysOff, o => o.Ignore())
+                //.ForMember(d => d.CourseSchedule, o => o.Ignore());
+            CreateMap<CourseSchedule, CourseScheduleDto>().ReverseMap();
+            CreateMap<CoursePricePlan, CoursePricePlanDto>().ReverseMap();
+            CreateMap<CourseDayOff, CourseDayOffDto>().ReverseMap();
+
+
+            CreateMap<Subscription, SubscriptionDto>()
+                .ForMember(d => d.CourseName, o => o.MapFrom(s => s.Course.Name))
+                .ForMember(d => d.PlayerName, o => o.MapFrom(s => s.Player.FullName))
+                .ForMember(d => d.ClubName, o => o.MapFrom(s => s.Club.Name));
+            CreateMap<SubscriptionDto, Subscription>();
+            CreateMap<SubscriptionSchedule, SubscriptionScheduleDto>().ReverseMap();
+            CreateMap<SubscriptionSession, SubscriptionSessionDto>();
+            CreateMap<SubscriptionSessionDto, SubscriptionSession>()
+                .ForMember(dest => dest.PlayerId, opt => opt.Ignore())
+                .ForMember(dest => dest.Player, opt => opt.Ignore());
+
+            CreateMap<Payment, PaymentDto>().ForMember(d=>d.CourseName,o=>o.MapFrom(s=>s.Subscription.Course.Name));
+            CreateMap<PaymentDto, Payment>()
+                .ForMember(d=>d.CreateUser,o=>o.Ignore())
+                .ForMember(d=>d.CreateDate,o=>o.Ignore());
         }
     }
 }

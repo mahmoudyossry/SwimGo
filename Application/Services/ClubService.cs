@@ -91,7 +91,7 @@ namespace SwimGo.Application.Services
 
             // detect new days off
             var existingDaysOff = entity.ClubDaysoff ?? new List<ClubDayoff>();
-            var newDaysOff = input.ClubDaysoff ?? new List<ClubDayoff>();
+            var newDaysOff = input.ClubDaysoff ?? new List<ClubDayoffDto>();
             var addedDays = newDaysOff
                                 .Where(x => !existingDaysOff.Any(e =>
                                     e.IsWeekly == x.IsWeekly &&
@@ -101,7 +101,7 @@ namespace SwimGo.Application.Services
 
             foreach (var day in addedDays)
             {
-                var hasSessions = await IsDateHasSessions(entity.Id, day.Date.Value, day.IsWeekly);
+                var hasSessions = await unitOfWork.Subscription.IsDateHasSessions(entity.Id,null, day.Date.Value, day.IsWeekly);
 
                 if (hasSessions)
                     throw new AppException(ExceptionEnum.DayAlreadyHasSessions);
@@ -111,21 +111,6 @@ namespace SwimGo.Application.Services
 
             await unitOfWork.CompleteAsync();
             return input;
-        }
-        public  async Task<bool> IsDateHasSessions(long clubId ,DateTime date ,bool isWeekly)
-        {
-            if(globalInfo.Type != UserTypeEnum.Admin && globalInfo.Type!= UserTypeEnum.SubAdmin && !globalInfo.AssignedClubs.Any(x=>x == clubId))
-                throw new AppException(ExceptionEnum.NotAuthorized);
-
-            var entity = await unitOfWork.SubscriptionSession.AsQueryable().AsNoTracking()
-                .Where(x=>isWeekly ? x.DayOfWeek == (int)date.DayOfWeek : x.SessionDate == date.Date)
-                .Where(x => x.Subscription.Course.ClubId == clubId && x.AttendanceStatus == Core.Global.Enum.AttendanceStatusEnum.Upcoming)
-                .FirstOrDefaultAsync();
-
-            if (entity == null)
-                return false;
-
-            return true;
         }
     }
 }
