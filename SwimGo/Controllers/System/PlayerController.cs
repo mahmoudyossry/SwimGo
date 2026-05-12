@@ -59,9 +59,18 @@ namespace SwimGo.API.Controllers
         [ProducesResponseType(StatusCodes.Status200OK)]
         [Route("[action]")]
         [AppAuthorize]
-        public async Task IsDateHasSessions(long clubId, string phone)
+        public async Task<bool> IsPhoneExists(long clubId, string phone)
         {
-            await service.IsPhoneExists(clubId,phone);
+            return await service.IsPhoneExists(clubId,phone);
+        }
+
+        [HttpGet]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [Route("[action]")]
+        [AppAuthorize]
+        public async Task<bool> UpgradeLevel(long playerId, int newLevel)
+        {
+            return await service.UpgradeLevel(playerId,newLevel);
         }
 
         [HttpPost]

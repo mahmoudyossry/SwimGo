@@ -23,9 +23,18 @@ namespace SwimGo.Application.Dto
         [Column(TypeName = "decimal(12,9)")]
         public decimal Latitude { get; set; }
         public bool IsActive { get; set; }
+        public bool HasDaysPackages { get; set; }
         public DateTime WorkingFrom { get; set; }
         public DateTime WorkingTo { get; set; }
+        public DateTime NewMonthStartDate { get; set; }
         public float Rate { get; set; }
+        public bool IsUsingDiscountPassword { get; set; }
+        public string DiscountPassword { get; set; }
+        public DateTime DiscountPasswordExpiry { get; set; }
         public ICollection<ClubDayoffDto> ClubDaysoff { get; set; }
+        public ICollection<ClubCourseDaysDto> ClubCourseDays { get; set; }
+        public ICollection<LevelDto> Levels { get; set; }
+        public ICollection<AgeGroupDto> AgeGroups { get; set; }
+        public ICollection<CourseTypeDto> CourseTypes { get; set; }
     }
 }

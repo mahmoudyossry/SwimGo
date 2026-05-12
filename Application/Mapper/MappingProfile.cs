@@ -30,7 +30,15 @@ namespace SwimGo.Application.Mapper
             //3- b
 
             //identity user
+            CreateMap<DateTime, DateOnly>()
+                .ConvertUsing(src => DateOnly.FromDateTime(src));
+            CreateMap<DateOnly, DateTime>()
+                .ConvertUsing(src => src.ToDateTime(TimeOnly.MinValue));
 
+            CreateMap<DateTime, TimeOnly>()
+                .ConvertUsing(src => TimeOnly.FromDateTime(src));
+            CreateMap<TimeOnly, DateTime>()
+                .ConvertUsing(src => new DateOnly(2000, 1, 1).ToDateTime(src));
             CreateMap<UserDto, ApplicationUser>()
                 .ForMember(m => m.UserRoles, op => op.Ignore())
                 .ForMember(m => m.Id, op => op.Ignore());
@@ -84,7 +92,10 @@ namespace SwimGo.Application.Mapper
             CreateMap<NotificationDto, Notification>().ReverseMap();
 
             CreateMap<Club, ClubDto>();
-            CreateMap<ClubDto, Club>();
+            CreateMap<ClubDto, Club>()
+                .ForMember(d => d.DiscountPassword, o => o.Ignore())
+                .ForMember(d => d.DiscountPasswordExpiry, o => o.Ignore());
+            CreateMap<ClubCourseDays, ClubCourseDaysDto>().ReverseMap();
             CreateMap<ClubDayoff, ClubDayoffDto>().ReverseMap();
 
             CreateMap<Coach, CoachDto>()
@@ -96,14 +107,15 @@ namespace SwimGo.Application.Mapper
                 .ForMember(d=>d.ClubName,o=>o.MapFrom(s=>s.Club.Name));
             CreateMap<PlayerDto, Player>()
                 .ForMember(x => x.Subscriptions, opt => opt.Ignore());
+            CreateMap<Player, SubPlayerDto>();
             CreateMap<PlayerCreateDto, Player>();
 
 
             CreateMap<Course, CourseDto>()
                 .ForMember(d => d.CoachName, o => o.MapFrom(s => s.Coach.FullName))
                 .ForMember(d => d.ClubName, o => o.MapFrom(s => s.Club.Name));
-            CreateMap<CourseDto, Course>();
-                //.ForMember(d => d.CourseDaysOff, o => o.Ignore())
+            CreateMap<CourseDto, Course>()
+                .ForMember(d => d.Subscriptions, o => o.Ignore());
                 //.ForMember(d => d.CourseSchedule, o => o.Ignore());
             CreateMap<CourseSchedule, CourseScheduleDto>().ReverseMap();
             CreateMap<CoursePricePlan, CoursePricePlanDto>().ReverseMap();
@@ -113,18 +125,28 @@ namespace SwimGo.Application.Mapper
             CreateMap<Subscription, SubscriptionDto>()
                 .ForMember(d => d.CourseName, o => o.MapFrom(s => s.Course.Name))
                 .ForMember(d => d.PlayerName, o => o.MapFrom(s => s.Player.FullName))
+                .ForMember(d => d.CourseTypeName, o => o.MapFrom(s => s.CourseType.Name))
                 .ForMember(d => d.ClubName, o => o.MapFrom(s => s.Club.Name));
-            CreateMap<SubscriptionDto, Subscription>();
+            CreateMap<SubscriptionDto, Subscription>()
+                .ForMember(d => d.CreateDate, o => o.Ignore())
+                .ForMember(d => d.Player, o => o.Ignore())
+                .ForMember(d => d.IsCourseChanged, o => o.Ignore());
             CreateMap<SubscriptionSchedule, SubscriptionScheduleDto>().ReverseMap();
             CreateMap<SubscriptionSession, SubscriptionSessionDto>();
             CreateMap<SubscriptionSessionDto, SubscriptionSession>()
                 .ForMember(dest => dest.PlayerId, opt => opt.Ignore())
                 .ForMember(dest => dest.Player, opt => opt.Ignore());
 
-            CreateMap<Payment, PaymentDto>().ForMember(d=>d.CourseName,o=>o.MapFrom(s=>s.Subscription.Course.Name));
+            CreateMap<Payment, PaymentDto>()
+                .ForMember(d => d.CourseTypeName, o => o.MapFrom(s => s.CourseType.Name))
+                .ForMember(d=>d.PlayerName,o=>o.MapFrom(s=>s.Subscription.Player.FullName));
             CreateMap<PaymentDto, Payment>()
                 .ForMember(d=>d.CreateUser,o=>o.Ignore())
                 .ForMember(d=>d.CreateDate,o=>o.Ignore());
+
+            CreateMap<Level, LevelDto>().ReverseMap();
+            CreateMap<CourseType, CourseTypeDto>().ReverseMap();
+            CreateMap<AgeGroup, AgeGroupDto>().ReverseMap();
         }
     }
 }

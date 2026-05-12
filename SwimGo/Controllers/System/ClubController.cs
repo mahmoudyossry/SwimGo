@@ -58,6 +58,15 @@ namespace SwimGo.API.Controllers
         [HttpPost]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [Route("[action]")]
+        [AppAuthorize(Permissions = "Club.UpdateDiscountPassword")]
+        public async Task UpdateDiscountPassword(long clubId, string discountPassword, DateTime discountPasswordExpiry)
+        {
+            await service.UpdateDiscountPassword(clubId, discountPassword, discountPasswordExpiry);
+        }
+
+        [HttpPost]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [Route("[action]")]
         [AppAuthorize(Permissions = "Club.Delete")]
         public async Task Delete(long id)
         {

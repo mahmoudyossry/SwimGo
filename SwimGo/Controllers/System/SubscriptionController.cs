@@ -46,6 +46,42 @@ namespace SwimGo.API.Controllers
             return await service.Create(input);
         }
 
+        [HttpPost]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [Route("[action]")]
+        [AppAuthorize(Permissions = "Subscription.TransferCourse")]
+        public async Task<ActionResult<bool>> TransferCourse([FromBody] TransferSubscriptionDto input)
+        {
+            return await service.TransferCourse(input);
+        }
+
+        [HttpPost]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [Route("[action]")]
+        [AppAuthorize(Permissions = "Subscription.TakeAttendance")]
+        public async Task<ActionResult<bool>> TakeAttendance([FromBody] List<AttendanceSubscriptionDto> input)
+        {
+            return await service.TakeAttendance(input);
+        }
+
+        [HttpPost]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [Route("[action]")]
+        [AppAuthorize(Permissions = "Subscription.PayRemain")]
+        public async Task<ActionResult<bool>> PayRemain([FromBody] PaymentDto input)
+        {
+            return await service.PayRemain(input);
+        }
+
+        [HttpPost]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [Route("[action]")]
+        [AppAuthorize(Permissions = "Subscription.Cancel")]
+        public async Task<ActionResult<bool>> CancelSubscription([FromBody] PaymentDto input)
+        {
+            return await service.CancelSubscription(input);
+        }
+
         [HttpGet]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [Route("[action]")]

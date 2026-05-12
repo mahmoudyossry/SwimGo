@@ -82,30 +82,29 @@ namespace SwimGo.Application.Services
             if (await unitOfWork.Player.IsPhoneExistsAsync(input.ClubId, input.Phone))
                 throw new AppException(ExceptionEnum.PhoneAlreadyExist);
 
-            if (input.NewSubscription != null)
-            {
-                await subscriptionService.ValidateSubscription(input.NewSubscription);
-            }
 
             var entity = mapper.Map<Player>(input);
             if (entity is null)
             {
                 throw new AppException(ExceptionEnum.MapperIssue);
             }
-            entity.Subscriptions = new List<Subscription>();
-            var subscription = mapper.Map<Subscription>(input.NewSubscription);
-            subscription.SubscriptionSessions = subscription.SubscriptionSessions?
-                .Select(s => {
-                    s.PlayerId = 0; 
-                    s.Player = entity;
-                    return s;
-                }).ToList();
-            entity.Subscriptions.Add(subscription);
+            if (input.NewSubscription != null)
+            {
+                await subscriptionService.ValidateSubscription(input.NewSubscription);
+                entity.Subscriptions = new List<Subscription>();
+                var subscription = mapper.Map<Subscription>(input.NewSubscription);
+                subscription.SubscriptionSessions = subscription.SubscriptionSessions?
+                    .Select(s => {
+                        s.PlayerId = 0; 
+                        s.Player = entity;
+                        return s;
+                    }).ToList();
+                entity.Subscriptions.Add(subscription);
+            }
             var player = await unitOfWork.Player.AddAsync(entity);
             await unitOfWork.CompleteAsync();
 
             var response = mapper.Map<PlayerDto>(player);
-            await unitOfWork.CompleteAsync();
             return response;
         }
         public override async Task<PlayerDto> Update(PlayerDto input)
@@ -123,6 +122,16 @@ namespace SwimGo.Application.Services
             await unitOfWork.CompleteAsync();
             return input;
         }
+        public  async Task<bool> UpgradeLevel(long playerId ,int newLevel)
+        {
+            var entity = await unitOfWork.Player.GetByIdAsync(playerId);
+            if(entity == null)
+                throw new AppException(ExceptionEnum.RecordNotExist);
+            entity.SkillLevel = newLevel;
+
+            return await unitOfWork.CompleteAsync () > 0;
+        }
+
         public  async Task<bool> IsPhoneExists(long clubId ,string phone)
         {
             if(globalInfo.Type != UserTypeEnum.Admin && globalInfo.Type!= UserTypeEnum.SubAdmin && !globalInfo.AssignedClubs.Any(x=>x == clubId))

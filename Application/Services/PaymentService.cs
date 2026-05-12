@@ -60,16 +60,20 @@ namespace SwimGo.Application.Services
             this.passwordHasher = passwordHasher;
             this.appSettings = appSettings;
         }
-        public  async Task<PagingResultDto<PaymentDto>> GetAll(PaymentPagingInputDto pagingInputDto)
+        public  async Task<PaymentPageResult<PaymentDto>> GetAll(PaymentPagingInputDto pagingInputDto)
         {
             var result = await unitOfWork.Payment.GetAllAsync(pagingInputDto);
 
-            var list = mapper.Map<IList<PaymentDto>>(result.Items);
+            var list = mapper.Map<IList<PaymentDto>>(result.Result);
 
-            var response = new PagingResultDto<PaymentDto>
+            var response = new PaymentPageResult<PaymentDto>
             {
                 Result = list,
-                Total = result.TotalCount
+                Total = result.Total,
+                TotalInput = result.TotalInput,
+                TotalOutput = result.TotalOutput,
+                TotalCash = result.TotalCash,
+                TotalVisa = result.TotalVisa
             };
 
             return response;

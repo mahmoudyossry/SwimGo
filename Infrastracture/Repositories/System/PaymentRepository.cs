@@ -30,13 +30,14 @@ namespace SwimGo.Infrastructure.Repositories
             dbSet = context.Set<Payment>();
             this.globalInfo = globalInfo;
         }
-        public async Task<Core.Repositories.Base.PagedResult<Payment>> GetAllAsync(IPaymentPagingInputDto pagingInputDto)
+        public async Task<PaymentPageResult<Payment>> GetAllAsync(IPaymentPagingInputDto pagingInputDto)
         {
             var query = dbSet.AsQueryable().AsNoTracking();
             query = query.Where(x => !x.IsDeleted &&
                         (globalInfo.Type == UserTypeEnum.Admin || globalInfo.Type == UserTypeEnum.SubAdmin || globalInfo.AssignedClubs.Any(y => y == x.Subscription.ClubId)));
 
-            query = query.Include(x => x.Subscription).ThenInclude(x => x.Course);
+            query = query.Include(x=>x.CourseType)
+                .Include(x => x.Subscription).ThenInclude(x => x.Player);
             if (pagingInputDto.HiddenFilter != null)
             {
                 query = query.Where(pagingInputDto.HiddenFilter);
@@ -64,7 +65,9 @@ namespace SwimGo.Infrastructure.Repositories
 
             if (pagingInputDto.SearchTerm != null)
             {
-                query = query.Where(x => x.Subscription.Id.ToString().Contains(pagingInputDto.SearchTerm));
+                query = query.Where(x =>
+                x.Subscription.Id.ToString().Contains(pagingInputDto.SearchTerm)
+                || x.Subscription.Player.FullName.Contains(pagingInputDto.SearchTerm));
             }
             if (pagingInputDto.StartDate != null)
             {
@@ -81,10 +84,13 @@ namespace SwimGo.Infrastructure.Repositories
 
             var total = await query.CountAsync();
 
-            return new Core.Repositories.Base.PagedResult<Payment>
+            return new PaymentPageResult<Payment>
             {
-                Items = await page.ToListAsync(),
-                TotalCount = total
+                Result = await page.ToListAsync(),
+                Total = total ,
+                TotalInput = await query.Where(x => x.Amount > 0).SumAsync(x => x.Amount),
+                TotalCash = await query.Where(x => x.PaymentMethod != PaymentMethodEnum.Visa).SumAsync(x => x.Amount),
+                TotalVisa = await query.Where(x => x.PaymentMethod == PaymentMethodEnum.Visa).SumAsync(x => x.Amount),
             };
         }
 
@@ -92,6 +98,7 @@ namespace SwimGo.Infrastructure.Repositories
         {
             return await dbSet
                 .Where(x => globalInfo.Type == UserTypeEnum.Admin || globalInfo.Type == UserTypeEnum.SubAdmin || globalInfo.AssignedClubs.Any(y => y == x.Subscription.ClubId))
+                .Include(x=>x.CourseType)
                 .Include(x => x.Subscription).ThenInclude(x => x.Course)
                 .Include(x => x.Subscription).ThenInclude(x => x.Player)
                 .FirstOrDefaultAsync(x => x.Id == id && !x.IsDeleted);

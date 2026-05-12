@@ -314,6 +314,46 @@ namespace SwimGo.Infrastructure.DataConfiguration
                     Desc = "Payment",
                     CategoryName = "Payments",
                     Show = true
+                },
+                new Permission()
+                {
+                    Id = 39,
+                    Name = "Subscription.PayRemain",
+                    Desc = "Subscription.PayRemain",
+                    CategoryName = "Subscriptions",
+                    Show = true
+                },
+                new Permission()
+                {
+                    Id = 40,
+                    Name = "Subscription.Cancel",
+                    Desc = "Subscription.Cancel",
+                    CategoryName = "Subscriptions",
+                    Show = true
+                },
+                new Permission()
+                {
+                    Id = 41,
+                    Name = "Subscription.TransferCourse",
+                    Desc = "Subscription.TransferCourse",
+                    CategoryName = "Subscriptions",
+                    Show = true
+                },
+                new Permission()
+                {
+                    Id = 42,
+                    Name = "Subscription.TakeAttendance",
+                    Desc = "Subscription.TakeAttendance",
+                    CategoryName = "Subscriptions",
+                    Show = true
+                },
+                new Permission()
+                {
+                    Id = 43,
+                    Name = "Club.UpdateDiscountPassword",
+                    Desc = "Club.UpdateDiscountPassword",
+                    CategoryName = "Clubs",
+                    Show = true
                 }
             );
         }

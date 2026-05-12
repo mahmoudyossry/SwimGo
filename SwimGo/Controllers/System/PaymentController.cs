@@ -1,9 +1,10 @@
-﻿using SwimGo.Application.Dto;
+﻿using Microsoft.AspNetCore.Mvc;
+using SwimGo.Application.Dto;
 using SwimGo.Application.Filters;
 using SwimGo.Application.Services.Interfaces;
 using SwimGo.Core.Entities;
 using SwimGo.Core.Global;
-using Microsoft.AspNetCore.Mvc;
+using SwimGo.Core.IDto;
 
 namespace SwimGo.API.Controllers
 {
@@ -23,7 +24,7 @@ namespace SwimGo.API.Controllers
         [ProducesResponseType(StatusCodes.Status200OK)]
         [Route("[action]")]
         [AppAuthorize]
-        public async Task<PagingResultDto<PaymentDto>> GetAll([FromQuery] PaymentPagingInputDto pagingInputDto)
+        public async Task<PaymentPageResult<PaymentDto>> GetAll([FromQuery] PaymentPagingInputDto pagingInputDto)
         {
             return await service.GetAll(pagingInputDto);
         }

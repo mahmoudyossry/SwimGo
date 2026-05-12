@@ -19,8 +19,11 @@ namespace SwimGo.Core.Entities
         public long ClubId { get; set; }
         [ForeignKey("ClubId")]
         public Club Club { get; set; }
-        public DateTime StartDate { get; set; }
-        public DateTime EndDate { get; set; }
+        public long CourseTypeId { get; set; }
+        [ForeignKey("CourseTypeId")]
+        public CourseType CourseType { get; set; }
+        public DateOnly StartDate { get; set; }
+        public DateOnly EndDate { get; set; }
         public int TotalSessions { get; set; }
         public int RemainingSessions { get; set; }
         public decimal Paid { get; set; }
@@ -29,6 +32,7 @@ namespace SwimGo.Core.Entities
         public decimal Total { get; set; }
         public int Status { get; set; }
         public bool IsRenew { get; set; }
+        public bool IsCourseChanged { get; set; }
         public ICollection<SubscriptionSchedule> SubscriptionSchedule { get; set; }
         public ICollection<SubscriptionSession> SubscriptionSessions { get; set; }
         public ICollection<Payment> Payments { get; set; }

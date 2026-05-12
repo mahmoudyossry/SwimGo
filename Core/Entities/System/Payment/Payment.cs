@@ -17,5 +17,8 @@ namespace SwimGo.Core.Entities
         public decimal Amount { get; set; }
         public PaymentMethodEnum PaymentMethod { get; set; }
         public string Notes { get; set; }
+        public long CourseTypeId { get; set; }
+        [ForeignKey("CourseTypeId")]
+        public CourseType CourseType { get; set; }
     }
 }

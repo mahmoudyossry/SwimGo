@@ -14,7 +14,7 @@ namespace SwimGo.Core.Entities
         public long CourseId { get; set; }
         [ForeignKey("CourseId")]
         public Course Course { get; set; }
-        public DateTime Date { get; set; }
+        public DateOnly Date { get; set; }
         public string Reason { get; set; }
     }
 }

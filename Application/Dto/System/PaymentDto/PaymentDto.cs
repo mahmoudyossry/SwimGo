@@ -12,9 +12,11 @@ namespace SwimGo.Application.Dto
         public decimal Amount { get; set; }
         public PaymentMethodEnum PaymentMethod { get; set; }
         public string Notes { get; set; }
+        public long CourseTypeId { get; set; }
+        public string CourseTypeName { get; set; }
         public DateTime CreateDate { get; set; }
         public string CreateUserName { get; set; }
         public string CreateUser { get; set; }
-        public string CourseName { get; set; }
+        public string PlayerName { get; set; }
     }
 }

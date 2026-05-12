@@ -74,6 +74,29 @@ namespace SwimGo.Application.Services
 
             return response;
         }
+        public  async Task<PagingResultDto<CourseDto>> GetAllForPoolMap(PoolMapPagingInputDto pagingInputDto)
+        {
+            var result = await unitOfWork.Course.GetAllForPoolMap(pagingInputDto);
+
+            var list = mapper.Map<IList<CourseDto>>(result.Items);
+            if(!pagingInputDto.IsCoachView)
+            {
+                foreach(var course in list)
+                {
+                    var courseSchedule = result.Items.FirstOrDefault(x => x.Id == course.Id)?
+                        .CourseSchedule.FirstOrDefault(x => x.DayOfWeek == (int)pagingInputDto.CourseDateTime.DayOfWeek);
+
+                    course.CurrentLaneNumber = courseSchedule?.LaneId ?? 0;
+                }
+            }
+            var response = new PagingResultDto<CourseDto>
+            {
+                Result = list,
+                Total = result.TotalCount
+            };
+
+            return response;
+        }
         public override async Task<CourseDto> GetById(long id)
         {
            var entity = await unitOfWork.Course.GetWithChildrenAsync(id);
@@ -86,17 +109,29 @@ namespace SwimGo.Application.Services
             return response;
         }
 
+        public async Task<CourseDto> GetWithActiveSubscriptions(long id,DateTime courseDateTime)
+        {
+           var entity = await unitOfWork.Course.GetWithActiveSubscriptions(id, courseDateTime);
+
+            if (entity == null)
+                throw new AppException(ExceptionEnum.RecordNotExist);
+
+            var response = mapper
+                .Map<CourseDto>(entity);
+            return response;
+        }
+
         public override async Task<CourseDto> Create(CourseDto input)
         {
-            if(!globalInfo.AssignedClubs.Contains(input.ClubId))
+            if(!globalInfo.AssignedClubs.Contains(input.ClubId) && globalInfo.Type != UserTypeEnum.Admin && globalInfo.Type != UserTypeEnum.SubAdmin)
                 throw new AppException(ExceptionEnum.NotAuthorized);
 
-            if(input.StartDate.Date < EgyptDateTime.GetCurrentEgDateTime().Date)
+            if(input.StartDate < DateOnly.FromDateTime( EgyptDateTime.GetCurrentEgDateTime()))
                 throw new AppException(ExceptionEnum.InvalidSlotDate);
-            if(input.SessionCount>0 && input.EndDate.Value.Date < input.StartDate.Date)
+            if(input.SessionCount>0 && input.EndDate < input.StartDate)
                 throw new AppException(ExceptionEnum.InvalidSlotDate);
-            if(input.SessionCount == 0 && input.EndDate != null)
-                throw new AppException(ExceptionEnum.ModelNotValid);
+            if(input.SessionCount <= 0 )
+                throw new AppException(ExceptionEnum.InvalidSessionsCount);
             if(input.MinAllowedSessionCount < 1 || input.MaxPlayersPerSlot < 1)
                 throw new AppException(ExceptionEnum.ModelNotValid);
             if(input.CoursePricePlan.Count()<1)
@@ -107,15 +142,15 @@ namespace SwimGo.Application.Services
         }
         public override async Task<CourseDto> Update(CourseDto input)
         {
-            if (!globalInfo.AssignedClubs.Contains(input.ClubId))
+            if (!globalInfo.AssignedClubs.Contains(input.ClubId) && globalInfo.Type != UserTypeEnum.Admin && globalInfo.Type != UserTypeEnum.SubAdmin)
                 throw new AppException(ExceptionEnum.NotAuthorized);
 
-            if (input.StartDate.Date < EgyptDateTime.GetCurrentEgDateTime().Date)
+            if (input.StartDate < DateOnly.FromDateTime(EgyptDateTime.GetCurrentEgDateTime()))
                 throw new AppException(ExceptionEnum.InvalidSlotDate);
-            if (input.SessionCount > 0 && input.EndDate.Value.Date < input.StartDate.Date)
+            if (input.SessionCount > 0 && input.EndDate < input.StartDate)
                 throw new AppException(ExceptionEnum.InvalidSlotDate);
-            if (input.SessionCount == 0 && input.EndDate != null)
-                throw new AppException(ExceptionEnum.ModelNotValid);
+            if (input.SessionCount <= 0)
+                throw new AppException(ExceptionEnum.InvalidSessionsCount);
             if (input.MinAllowedSessionCount < 1 || input.MaxPlayersPerSlot < 1)
                 throw new AppException(ExceptionEnum.ModelNotValid);
             if (input.CoursePricePlan.Count() < 1)
@@ -129,6 +164,25 @@ namespace SwimGo.Application.Services
 
             await unitOfWork.CompleteAsync();
             return input;
+        }
+        public async Task<CourseDto> RentLane(CourseDto input)
+        {
+            if (!globalInfo.AssignedClubs.Contains(input.ClubId) && globalInfo.Type != UserTypeEnum.Admin && globalInfo.Type != UserTypeEnum.SubAdmin)
+                throw new AppException(ExceptionEnum.NotAuthorized);
+
+            if (input.StartDate < DateOnly.FromDateTime(EgyptDateTime.GetCurrentEgDateTime()))
+                throw new AppException(ExceptionEnum.InvalidSlotDate);
+            if (input.SessionCount > 0 && input.EndDate < input.StartDate)
+                throw new AppException(ExceptionEnum.InvalidSlotDate);
+            if (input.SessionCount <= 0)
+                throw new AppException(ExceptionEnum.InvalidSessionsCount);
+            if (input.MinAllowedSessionCount < 1 || input.MaxPlayersPerSlot < 1)
+                throw new AppException(ExceptionEnum.ModelNotValid);
+            if (input.CoursePricePlan.Count() < 1)
+                throw new AppException(ExceptionEnum.ModelNotValid);
+            var entity = await base.Create(input);
+            await unitOfWork.CompleteAsync();
+            return entity;
         }
         public  async Task<List<LaneCapacityDto>> GetReservedCapacity(long clubId, DateTime? courseStartDate, DayOfWeek day, TimeSpan slotFrom, TimeSpan slotTo)
         {

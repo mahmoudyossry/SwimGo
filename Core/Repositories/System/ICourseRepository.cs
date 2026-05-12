@@ -5,9 +5,11 @@ namespace SwimGo.Core.Repositories
 {
     public interface ICourseRepository : IRepository<Course>
     {
-        Task<Core.Repositories.Base.PagedResult<Course>> GetAllAsync(ICoursePagingInputDto pagingInputDto);
+        Task<PagedResult<Course>> GetAllAsync(ICoursePagingInputDto pagingInputDto);
+        Task<PagedResult<Course>> GetAllForPoolMap(IPoolMapPagingInputDto pagingInputDto);
         Task<Course> GetWithChildrenAsync(long id);
         Task<Course> GetWithChildrenForValidationAsync(long id);
+        Task<Course> GetWithActiveSubscriptions(long id, DateTime courseDateTime);
         Task<List<LaneCapacityDto>> GetReservedCapacity(long clubId,DateTime? courseStartDate, DayOfWeek day, TimeSpan slotFrom, TimeSpan slotTo);
     }
 }

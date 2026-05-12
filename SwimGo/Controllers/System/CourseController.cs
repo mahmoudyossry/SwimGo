@@ -32,10 +32,28 @@ namespace SwimGo.API.Controllers
         [HttpGet]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [Route("[action]")]
+        [AppAuthorize]
+        public async Task<PagingResultDto<CourseDto>> GetAllForPoolMap([FromQuery] PoolMapPagingInputDto pagingInputDto)
+        {
+            return await service.GetAllForPoolMap(pagingInputDto);
+        }
+
+        [HttpGet]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [Route("[action]")]
         [AppAuthorize(Permissions = "Course")]
         public async Task<CourseDto> GetById(long id)
         {
             return await service.GetById(id);
+        }
+
+        [HttpGet]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [Route("[action]")]
+        [AppAuthorize(Permissions = "Course")]
+        public async Task<CourseDto> GetWithActiveSubscriptions(long id, DateTime courseDateTime)
+        {
+            return await service.GetWithActiveSubscriptions(id, courseDateTime);
         }
 
         [HttpPost]

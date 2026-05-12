@@ -18,18 +18,25 @@ namespace SwimGo.Core.Entities
         [ForeignKey("CoachId")]
         public Coach Coach { get; set; }
         public string Name { get; set; }
-        public DateTime StartDate { get; set; }
-        public DateTime? EndDate { get; set; }
+        public DateOnly StartDate { get; set; }
+        public DateOnly EndDate { get; set; }
+        public TimeOnly CourseDefaultHour { get; set; }
         public int? SessionCount { get; set; }
+        public bool IsAutoRenew { get; set; }
+        public bool AutoRenewSessionBased { get; set; } // session based / end date based
         public bool IsActive { get; set; }
         public bool CalcBestPrice { get; set; }
         public int Level { get; set; }
         public int AgeGroup { get; set; }
         public int Gender { get; set; }
+        public long CourseTypeId { get; set; }
+        [ForeignKey("CourseTypeId")]
+        public CourseType CourseType { get; set; }
         public int MinAllowedSessionCount { get; set; } = 1 ;
         public int MaxPlayersPerSlot { get; set; }
         public ICollection<CourseSchedule> CourseSchedule { get; set; }
         public ICollection<CoursePricePlan> CoursePricePlan { get; set; }
         public ICollection<CourseDayOff> CourseDaysOff { get; set; }
+        public ICollection<Subscription> Subscriptions { get; set; }
     }
 }

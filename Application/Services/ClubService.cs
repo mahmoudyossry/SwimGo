@@ -17,6 +17,7 @@ using SwimGo.Core.IDto;
 using SwimGo.Core.Notifications;
 using SwimGo.Core.Repositories;
 using SwimGo.Core.UnitOfWork;
+using SwimGo.Infrastracture.Migrations;
 using SwimGo.Infrastructure.Identity;
 using SwimGo.Infrastructure.Repositories.Base;
 using System;
@@ -96,7 +97,7 @@ namespace SwimGo.Application.Services
                                 .Where(x => !existingDaysOff.Any(e =>
                                     e.IsWeekly == x.IsWeekly &&
                                     e.DayOfWeek == x.DayOfWeek &&
-                                    e.Date.Value.Date == x.Date.Value.Date))
+                                    e.Date.Value == DateOnly.FromDateTime(x.Date.Value)))
                                 .ToList();
 
             foreach (var day in addedDays)
@@ -111,6 +112,19 @@ namespace SwimGo.Application.Services
 
             await unitOfWork.CompleteAsync();
             return input;
+        }
+        public async Task UpdateDiscountPassword(long clubId, string password,DateTime expireDate)
+        {
+            if (!globalInfo.AssignedClubs.Contains(clubId) && globalInfo.Type != UserTypeEnum.Admin && globalInfo.Type != UserTypeEnum.SubAdmin)
+                throw new AppException(ExceptionEnum.NotAuthorized);
+           var entity = await unitOfWork.Club.GetByIdAsync(clubId);
+           if (entity == null)
+               throw new AppException(ExceptionEnum.RecordNotExist);
+
+           entity.DiscountPassword = password;
+           entity.DiscountPasswordExpiry = expireDate;
+
+           await unitOfWork.CompleteAsync();
         }
     }
 }

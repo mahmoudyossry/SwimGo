@@ -31,7 +31,7 @@ namespace SwimGo.Infrastructure.Repositories
         public override async Task<Core.Repositories.Base.PagedResult<Club>> GetAllAsync(IPagingInputDto pagingInputDto)
         {
             var query = dbSet.AsQueryable();
-
+            
             if (pagingInputDto.HiddenFilter != null)
             {
                 query = query.Where(pagingInputDto.HiddenFilter);
@@ -72,7 +72,8 @@ namespace SwimGo.Infrastructure.Repositories
         {
             return await dbSet
                 .Where(x=>globalInfo.Type == UserTypeEnum.Admin || globalInfo.Type == UserTypeEnum.SubAdmin || globalInfo.AssignedClubs.Any(y => y == x.Id))
-                .Include(x=>x.ClubDaysoff)
+                .Include(x=>x.ClubDaysoff).Include(x=>x.ClubCourseDays)
+                .Include(x=>x.AgeGroups).Include(x=>x.Levels).Include(x=>x.CourseTypes)
                             .FirstOrDefaultAsync(x => x.Id == id );
         }
     }

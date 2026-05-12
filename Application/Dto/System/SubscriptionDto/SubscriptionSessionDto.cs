@@ -11,7 +11,7 @@ namespace SwimGo.Application.Dto
     {
         public long SubscriptionId { get; set; }
         public long PlayerId { get; set; }
-        public DateTime SessionDate { get; set; }
+        public DateOnly SessionDate { get; set; }
         public int DayOfWeek { get; set; }
         public TimeSpan StartTime { get; set; }
         public TimeSpan EndTime { get; set; }

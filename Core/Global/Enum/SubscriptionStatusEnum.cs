@@ -11,7 +11,7 @@ namespace SwimGo.Core.Global.Enum
     {
         Active = 1,
         Completed = 2,
-        Expired = 3,
-        Cancelled = 4
+        Cancelled = 3,
+        Upcoming = 4,
     }
 }

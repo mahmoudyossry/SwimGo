@@ -17,7 +17,7 @@ namespace SwimGo.Core.Entities
         public long PlayerId { get; set; }
         [ForeignKey("PlayerId")]
         public Player Player { get; set; }
-        public DateTime SessionDate { get; set; }
+        public DateOnly SessionDate { get; set; }
         public int DayOfWeek { get; set; }
         public TimeSpan StartTime { get; set; }
         public TimeSpan EndTime { get; set; }

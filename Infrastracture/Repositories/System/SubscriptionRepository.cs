@@ -36,7 +36,7 @@ namespace SwimGo.Infrastructure.Repositories
             query = query.Where(x => !x.IsDeleted &&
                         (globalInfo.Type == UserTypeEnum.Admin || globalInfo.Type == UserTypeEnum.SubAdmin || globalInfo.AssignedClubs.Any(y => y == x.ClubId)));
 
-            query = query.Include(x => x.Player).Include(x => x.Course).Include(x => x.Club);
+            query = query.Include(x => x.Player).Include(x => x.Course).Include(x=>x.CourseType);
             if (pagingInputDto.HiddenFilter != null)
             {
                 query = query.Where(pagingInputDto.HiddenFilter);
@@ -72,6 +72,11 @@ namespace SwimGo.Infrastructure.Repositories
                 query = query.Where(x => pagingInputDto.HasRemainingAmount.Value ? x.Remaining > 0 : x.Remaining == 0 );
             }
 
+            if (pagingInputDto.HasDiscount != null)
+            {
+                query = query.Where(x => pagingInputDto.HasDiscount.Value ? x.Discount > 0 : x.Discount == 0 );
+            }
+
             if (pagingInputDto.SearchTerm != null)
             {
                 query = query.Where(x => x.Player.FullName.Contains(pagingInputDto.SearchTerm)
@@ -79,11 +84,11 @@ namespace SwimGo.Infrastructure.Repositories
             }
             if (pagingInputDto.StartDate != null)
             {
-                query = query.Where(x => x.StartDate.Date >= pagingInputDto.StartDate.Value.Date);
+                query = query.Where(x => x.CreateDate >= pagingInputDto.StartDate.Value.Date);
             }
             if (pagingInputDto.EndDate != null)
             {
-                query = query.Where(x => x.EndDate.Date <= pagingInputDto.EndDate.Value.Date);
+                query = query.Where(x => x.CreateDate <= pagingInputDto.EndDate.Value.Date);
             }
 
             var order = query.OrderBy(pagingInputDto.OrderByField + " " + pagingInputDto.OrderType);
@@ -104,8 +109,42 @@ namespace SwimGo.Infrastructure.Repositories
             return await dbSet
                 .Where(x => globalInfo.Type == UserTypeEnum.Admin || globalInfo.Type == UserTypeEnum.SubAdmin || globalInfo.AssignedClubs.Any(y => y == x.ClubId))
                 .Include(x => x.SubscriptionSchedule).Include(x => x.SubscriptionSessions).Include(x => x.Payments)
-                .Include(x => x.Player).Include(x => x.Course).Include(x=>x.Club)
+                .Include(x => x.Player).Include(x => x.Course).Include(x=>x.Club).Include(x=>x.CourseType)
                 .FirstOrDefaultAsync(x => x.Id == id && !x.IsDeleted);
+        }
+
+        public async Task<Subscription> GetWithSessions(long id)
+        {
+            return await dbSet
+                .Where(x => globalInfo.Type == UserTypeEnum.Admin || globalInfo.Type == UserTypeEnum.SubAdmin || globalInfo.AssignedClubs.Any(y => y == x.ClubId))
+                .Include(x => x.SubscriptionSchedule).Include(x => x.SubscriptionSessions)
+                .FirstOrDefaultAsync(x => x.Id == id && !x.IsDeleted);
+        }
+
+        public async Task<List<SubscriptionSession>> GetSessions(List<long> sessionsId)
+        {
+            return await context.Set<SubscriptionSession>()
+                .Where(x => globalInfo.Type == UserTypeEnum.Admin || globalInfo.Type == UserTypeEnum.SubAdmin || globalInfo.AssignedClubs.Contains(x.Subscription.ClubId))
+                .Where(x => sessionsId.Contains(x.Id)).ToListAsync();
+        }
+        public async Task<List<SubscriptionSession>> GetSessionsForUpdateAttendance(DateTime date)
+        {
+            return await context.Set<SubscriptionSession>()
+                .Where(x => x.AttendanceStatus==AttendanceStatusEnum.Upcoming && x.SessionDate < DateOnly.FromDateTime(date.Date)).ToListAsync();
+        }
+
+        public async Task<Subscription> GetWithPayments(long id)
+        {
+            return await dbSet
+                .Where(x => globalInfo.Type == UserTypeEnum.Admin || globalInfo.Type == UserTypeEnum.SubAdmin || globalInfo.AssignedClubs.Any(y => y == x.ClubId))
+                .Include(x => x.Payments)
+                .FirstOrDefaultAsync(x => x.Id == id && !x.IsDeleted);
+        }
+        public async Task<Subscription> GetLastPlayerCourseSubscription(long playerId, long courseId)
+        {
+            return await dbSet.AsNoTracking()
+                .Where(x => x.PlayerId == playerId && x.CourseId == courseId && !x.IsDeleted)
+                .OrderByDescending(x => x.StartDate).FirstOrDefaultAsync();
         }
 
         public async Task<bool> IsDateHasSessions(long clubId, long? courseId, DateTime date, bool isWeekly)
@@ -113,8 +152,8 @@ namespace SwimGo.Infrastructure.Repositories
             var query = context.Set<SubscriptionSession>().AsQueryable().AsNoTracking();
 
             query = query.Where(x => globalInfo.Type == UserTypeEnum.Admin || globalInfo.Type == UserTypeEnum.SubAdmin || globalInfo.AssignedClubs.Any(y => y == x.Subscription.ClubId))
-                .Where(x => isWeekly ? x.DayOfWeek == (int)date.DayOfWeek : x.SessionDate == date.Date)
-                .Where(x => x.Subscription.Course.ClubId == clubId && x.AttendanceStatus == Core.Global.Enum.AttendanceStatusEnum.Upcoming);
+                .Where(x => isWeekly ? x.DayOfWeek == (int)date.DayOfWeek : x.SessionDate == DateOnly.FromDateTime(date))
+                .Where(x => x.Subscription.Course.ClubId == clubId && x.AttendanceStatus == AttendanceStatusEnum.Upcoming);
 
             if(courseId != null)
                 query=query.Where(x=>x.Subscription.CourseId == courseId);

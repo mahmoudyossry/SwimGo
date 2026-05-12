@@ -1,0 +1,17 @@
+﻿using SwimGo.Core.Entities.Base;
+using SwimGo.Core.Global.Enum;
+using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations.Schema;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace SwimGo.Core.Entities
+{
+    public class AgeGroupDto : Entity
+    {
+        public long ClubId { get; set; }
+        public string Name { get; set; }
+    }
+}

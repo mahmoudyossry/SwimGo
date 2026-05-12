@@ -68,6 +68,7 @@ namespace SwimGo.Core.Global
         CourseNotExist = 58,
         InvalidSubscriptionSchedule = 59,
         InvalidCourseScheduleSession = 60,
-        CoursePricePlanNotFound=61
+        CoursePricePlanNotFound=61,
+        OverlappingSubscription = 62,
     }
 }

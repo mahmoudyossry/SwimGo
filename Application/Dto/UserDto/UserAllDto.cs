@@ -19,5 +19,6 @@ namespace SwimGo.Application.Dto
         public string ManagerName { get; set; }
         public UserTypeEnum Type { get; set; }//manager -staff -player
         public string ClubName { get; set; }
+        public bool IsActive { get; set; }
     }
 }

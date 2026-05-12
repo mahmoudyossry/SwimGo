@@ -3,6 +3,7 @@ using SwimGo.Core.Entities;
 using SwimGo.Core.Entities.Base;
 using SwimGo.Core.Global;
 using SwimGo.Core.Global.Enum;
+using SwimGo.Core.Helper;
 using SwimGo.Core.IDto;
 using SwimGo.Core.Repositories;
 using SwimGo.Core.Repositories.Base;
@@ -31,7 +32,9 @@ namespace SwimGo.Infrastructure.Repositories
         }
         public override async Task<Core.Repositories.Base.PagedResult<Player>> GetAllAsync(IPagingInputDto pagingInputDto)
         {
+            var currentDate = DateOnly.FromDateTime(EgyptDateTime.GetCurrentEgDateTime().Date);
             var query = dbSet.AsQueryable().AsNoTracking();
+            query = query.Include(x => x.Subscriptions.Where(s => s.SubscriptionSessions.Any(ss => ss.SessionDate >= currentDate)));
             query =query.Where(x => !x.IsDeleted &&
                         (globalInfo.Type == UserTypeEnum.Admin || globalInfo.Type == UserTypeEnum.SubAdmin || globalInfo.AssignedClubs.Any(y => y == x.ClubId)));
 
@@ -68,14 +71,16 @@ namespace SwimGo.Infrastructure.Repositories
             };
         }
 
-        public async Task<Player> GetWithChildrenAsync(long coachId)
+        public async Task<Player> GetWithChildrenAsync(long id)
         {
+            var currentDate = DateOnly.FromDateTime(EgyptDateTime.GetCurrentEgDateTime().Date);
             return await dbSet
                 .Where(x => globalInfo.Type == UserTypeEnum.Admin || globalInfo.Type == UserTypeEnum.SubAdmin || globalInfo.AssignedClubs.Any(y => y == x.ClubId))
                 .Include(x => x.Club)
-                .Include(x => x.Subscriptions).ThenInclude(x=>x.SubscriptionSessions)
-                .Include(x => x.Subscriptions).ThenInclude(x=>x.SubscriptionSchedule)
-                .FirstOrDefaultAsync(x => x.Id == coachId && !x.IsDeleted);
+                .Include(x => x.Subscriptions.Where(s=>s.SubscriptionSessions.Any(ss=>ss.SessionDate>= currentDate))).ThenInclude(x=>x.SubscriptionSessions)
+                .Include(x => x.Subscriptions.Where(s => s.SubscriptionSessions.Any(ss => ss.SessionDate >= currentDate))).ThenInclude(x=>x.SubscriptionSchedule)
+                .Include(x => x.Subscriptions.Where(s => s.SubscriptionSessions.Any(ss => ss.SessionDate >= currentDate))).ThenInclude(x=>x.Course).ThenInclude(x=>x.Coach)
+                .FirstOrDefaultAsync(x => x.Id == id && !x.IsDeleted);
         }
 
         public async Task<bool> IsPhoneExistsAsync(long clubId , string phoneNumber, long? ignoreId = null)

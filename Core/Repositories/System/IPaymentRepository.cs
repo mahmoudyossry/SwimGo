@@ -12,7 +12,7 @@ namespace SwimGo.Core.Repositories
 {
     public interface IPaymentRepository : IRepository<Payment>
     {
-        Task<Core.Repositories.Base.PagedResult<Payment>> GetAllAsync(IPaymentPagingInputDto pagingInputDto);
+        Task<PaymentPageResult<Payment>> GetAllAsync(IPaymentPagingInputDto pagingInputDto);
         Task<Payment> GetWithChildrenAsync(long id);
     }
 }

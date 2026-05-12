@@ -11,6 +11,7 @@ namespace SwimGo.Core.IDto
         public DateTime? EndDate { get; set; }
         public int? Status { get; set; }
         public bool? IsRenew { get; set; }
+        public bool? HasDiscount { get; set; }
         public bool? HasRemainingAmount { get; set; }
     }
 }

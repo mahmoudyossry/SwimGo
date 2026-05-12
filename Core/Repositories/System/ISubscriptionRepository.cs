@@ -14,6 +14,11 @@ namespace SwimGo.Core.Repositories
     {
         Task<Core.Repositories.Base.PagedResult<Subscription>> GetAllAsync(ISubscriptionPagingInputDto pagingInputDto);
         Task<Subscription> GetWithChildrenAsync(long id);
+        Task<Subscription> GetWithPayments(long id);
+        Task<Subscription> GetLastPlayerCourseSubscription(long playerId, long courseId);
+        Task<Subscription> GetWithSessions(long id);
+        Task<List<SubscriptionSession>> GetSessions(List<long> sessionsId);
+        Task<List<SubscriptionSession>> GetSessionsForUpdateAttendance(DateTime date);
         Task<bool> IsDateHasSessions(long clubId, long? courseId, DateTime date, bool isWeekly);
     }
 }

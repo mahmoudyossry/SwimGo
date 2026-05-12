@@ -11,15 +11,15 @@ namespace SwimGo.Application
     {
         public static void ConfigureRecurringJobs(IServiceProvider serviceProvider)
         {
-            //RecurringJob.AddOrUpdate(
-            //      "UpcomingBookingRemindPlayers",
-            //       () =>
-            //          serviceProvider.CreateScope().ServiceProvider.GetRequiredService<IHangFireService>().UpcomingBookingRemindPlayers(),
-            //      "0 5 * * *",
-            //            new RecurringJobOptions
-            //            {
-            //                TimeZone = TimeZoneInfo.Utc
-            //            });
+            RecurringJob.AddOrUpdate(
+                  "UpdateSessionsAttendance",
+                   () =>
+                      serviceProvider.CreateScope().ServiceProvider.GetRequiredService<IHangFireService>().UpdateSessionsAttendance(),
+                  "0 0 * * *",
+                        new RecurringJobOptions
+                        {
+                            TimeZone = TimeZoneInfo.Utc
+                        });
 
         }
     }

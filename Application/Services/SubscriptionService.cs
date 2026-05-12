@@ -17,11 +17,14 @@ using SwimGo.Core.Helper;
 using SwimGo.Core.IDto;
 using SwimGo.Core.Notifications;
 using SwimGo.Core.Repositories;
+using SwimGo.Core.Repositories.Base;
 using SwimGo.Core.UnitOfWork;
+using SwimGo.Infrastracture.Migrations;
 using SwimGo.Infrastructure.Identity;
 using SwimGo.Infrastructure.Repositories.Base;
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Linq;
 using System.Linq.Dynamic.Core;
 using System.Threading.Tasks;
@@ -87,18 +90,127 @@ namespace SwimGo.Application.Services
 
         public override async Task<SubscriptionDto> Create(SubscriptionDto input)
         {
+            input.IsRenew = false;
             await ValidateSubscription(input);
-
-            var entity = await base.Create(input);
+            var lastPlayerCourseSub = await unitOfWork.Subscription.GetLastPlayerCourseSubscription(input.PlayerId, input.CourseId);
+            if (lastPlayerCourseSub != null)
+            {
+                input.IsRenew = true;
+                if (lastPlayerCourseSub.Remaining > 0)
+                    throw new AppException(ExceptionEnum.PayAllRemainAmount);
+                if (input.StartDate < lastPlayerCourseSub.EndDate)
+                    throw new AppException(ExceptionEnum.OverlappingSubscription);
+            }
+            input.StartDate = input.SubscriptionSessions.FirstOrDefault().SessionDate;
+            input.EndDate = input.SubscriptionSessions.LastOrDefault().SessionDate;
+            var entity = mapper
+                .Map<Subscription>(input);
+            foreach (var s in entity.SubscriptionSessions)
+            {
+                s.PlayerId = input.PlayerId;
+            }
+            var subscription = await unitOfWork.Subscription.AddAsync(entity);
             await unitOfWork.CompleteAsync();
-            return entity;
+            var response = mapper.Map<SubscriptionDto>(subscription);
+            return response;
+        }
+        public  async Task<bool> TransferCourse(TransferSubscriptionDto input)
+        {
+            var entity = await unitOfWork.Subscription.GetWithSessions(input.SubscriptionId);
+            if (entity == null)
+                throw new AppException(ExceptionEnum.RecordNotExist);
+            var newCourse = await unitOfWork.Course.GetWithChildrenForValidationAsync(input.NewCourseId);
+            if(newCourse == null)
+                throw new AppException(ExceptionEnum.CourseNotExist);
+            var remainingSessions = entity.SubscriptionSessions.Where(x => x.SessionDate >= input.TransferFromDate).ToList();
+            if (remainingSessions.Count == 0)
+                throw new AppException(ExceptionEnum.InvalidSessionsCount);
+            ValidateTransferSessions(input.SubscriptionSessions, remainingSessions, newCourse);
+            var newSessions= input.SubscriptionSessions.ToList();
+            entity.CourseId = input.NewCourseId;
+            entity.IsCourseChanged=true;
+            entity.EndDate=newSessions.Last().SessionDate;
+            for (int i = 0; i < remainingSessions.Count; i++)
+            {
+                var oldSession = remainingSessions[i];
+                var newSession = newSessions[i];
+                oldSession.DayOfWeek = newSession.DayOfWeek;
+                oldSession.SessionDate = newSession.SessionDate;
+                oldSession.StartTime = newSession.StartTime;
+                oldSession.EndTime = newSession.EndTime;
+            }
+            return await unitOfWork.CompleteAsync() > 0;
+
+        }
+        public  async Task<bool> PayRemain(PaymentDto input)
+        {
+            if(input.Amount <= 0)
+                throw new AppException(ExceptionEnum.InvalidAmount);
+
+            var entity = await unitOfWork.Subscription.GetWithPayments(input.SubscriptionId);
+            if (entity == null)
+                throw new AppException(ExceptionEnum.RecordNotExist);
+            if (input.Amount > entity.Remaining)
+                throw new AppException(ExceptionEnum.InvalidAmount);
+            entity.Remaining -= input.Amount;
+            entity.Paid += input.Amount;
+            var payment = mapper.Map<Payment>(input);
+            payment.CourseTypeId = entity.CourseTypeId;
+            if (entity.Payments == null)
+                entity.Payments = new List<Payment>();
+            entity.Payments.Add(payment);
+
+            return await unitOfWork.CompleteAsync() > 0;
+
+        }
+        public  async Task<bool> CancelSubscription(PaymentDto input)
+        {
+            if(input.Amount < 0)
+                throw new AppException(ExceptionEnum.InvalidAmount);
+
+            var entity = await unitOfWork.Subscription.GetWithPayments(input.SubscriptionId);
+            if (entity == null)
+                throw new AppException(ExceptionEnum.RecordNotExist);
+            if (input.Amount > entity.Paid)
+                throw new AppException(ExceptionEnum.InvalidAmount);
+            entity.Remaining += input.Amount;
+            entity.Paid -= input.Amount;
+            entity.Status = (int)SubscriptionStatusEnum.Cancelled;
+            if (input.Amount > 0)
+            {
+                var payment = mapper.Map<Payment>(input);
+                if (entity.Payments == null)
+                    entity.Payments = new List<Payment>();
+                payment.Amount = payment.Amount * -1;
+                payment.CourseTypeId = entity.CourseTypeId;
+                payment.Notes =string.IsNullOrEmpty( payment.Notes)? "Refund for cancelled subscription": payment.Notes;
+                entity.Payments.Add(payment);
+            }
+
+            return await unitOfWork.CompleteAsync() > 0;
+
+        }
+        public async Task<bool> TakeAttendance(List<AttendanceSubscriptionDto> input)
+        {
+            var sessions = await unitOfWork.Subscription.GetSessions(input.Select(x => x.SessionId).ToList());
+            foreach(var session in sessions)
+            {
+                var attendance = input.FirstOrDefault(x => x.SessionId == session.Id);
+                if (attendance != null && session.AttendanceStatus != AttendanceStatusEnum.Attended)
+                {
+                    session.AttendanceStatus = AttendanceStatusEnum.Attended;
+                    session.Note = attendance.Note;
+                }
+            }
+            return await unitOfWork.CompleteAsync() > 0;
+
         }
 
         public async Task ValidateSubscription(SubscriptionDto input)
         {
-            if (input.EndDate.Date < input.StartDate.Date)
+            if (input.EndDate < input.StartDate)
                 throw new AppException(ExceptionEnum.InvalidSubcriptionDate);
-            if (input.StartDate.Date < EgyptDateTime.GetCurrentEgDateTime().Date)
+            if (input.StartDate < DateOnly.FromDateTime(EgyptDateTime.GetCurrentEgDateTime()))
                 throw new AppException(ExceptionEnum.InvalidSubcriptionDate);
             if (input.TotalSessions < 1)
                 throw new AppException(ExceptionEnum.InvalidSlotDuration);
@@ -108,11 +220,18 @@ namespace SwimGo.Application.Services
                 throw new AppException(ExceptionEnum.SubscriptionScheduleRequired);
             if(input.Payments.Sum(x => x.Amount) != input.Paid)
                 throw new AppException(ExceptionEnum.InvalidPaidAmount);
+            if(input.Discount < 0 || input.Discount > input.Total)
+                throw new AppException(ExceptionEnum.InvalidDiscount);
 
             var course = await unitOfWork.Course.GetWithChildrenForValidationAsync(input.CourseId);
             input.ClubId = course.ClubId;
+            input.CourseTypeId=course.CourseTypeId;
+            foreach(var payment in input.Payments)
+            {
+                payment.CourseTypeId = course.CourseTypeId;
+            }
             var total=CalculateSubscriptionTotal(input.TotalSessions, course.CoursePricePlan.ToList(),course.CalcBestPrice);
-            if(total != input.Total - input.Discount)
+            if(total != input.Total)
                 throw new AppException(ExceptionEnum.InvalidTotalAmount);
             ValidateSubscriptionSessions(input, course);
         }
@@ -133,8 +252,8 @@ namespace SwimGo.Application.Services
             }
             if (course == null)
                 throw new AppException(ExceptionEnum.CourseNotExist);
-            for (var date = subscription.StartDate.Date;
-                 date <= subscription.EndDate.Date && remainingSessions > 0;
+            for (var date = subscription.StartDate;
+                 date <= subscription.EndDate && remainingSessions > 0;
                  date = date.AddDays(1))
             {
                 var day = (int)date.DayOfWeek;
@@ -148,13 +267,13 @@ namespace SwimGo.Application.Services
 
                 // Club DayOff
                 var clubClosed = course.Club.ClubDaysoff.Any(x =>
-                    (x.Date != null && x.Date.Value.Date == date) ||
+                    (x.Date != null && x.Date.Value == date) ||
                     (x.IsWeekly && (int)x.DayOfWeek == day));
                 if (clubClosed)
                     continue;
 
                 // Course DayOff
-                var courseClosed = course.CourseDaysOff.Any(x => x.Date.Date == date);
+                var courseClosed = course.CourseDaysOff.Any(x => x.Date == date);
                 if (courseClosed)
                     continue;
 
@@ -206,22 +325,59 @@ namespace SwimGo.Application.Services
                     throw new AppException(ExceptionEnum.InvalidCourseScheduleSession);
 
                 session.DayOfWeek = (int)session.SessionDate.DayOfWeek;
-                if (session.SessionDate.Date < input.StartDate.Date ||
-                    session.SessionDate.Date > input.EndDate.Date)
+                if (session.SessionDate < input.StartDate ||
+                    session.SessionDate > input.EndDate)
                     throw new AppException(ExceptionEnum.SessionOutsideSubscriptionPeriod);
 
                 if (session.EndTime <= session.StartTime)
                     throw new AppException(ExceptionEnum.InvalidSessionTime);
 
                 var clubClosed = clubDayOffs.Any(x =>
-                    (x.Date != null && x.Date.Value.Date == session.SessionDate.Date) ||
+                    (x.Date != null && x.Date.Value == session.SessionDate) ||
                     (x.IsWeekly && x.DayOfWeek == session.SessionDate.DayOfWeek));
 
                 if (clubClosed)
                     throw new AppException(ExceptionEnum.ClubHasDayOff);
 
                 var courseClosed = courseDayOffs.Any(x =>
-                    (x.Date.Date == session.SessionDate.Date));
+                    (x.Date == session.SessionDate));
+
+                if (courseClosed)
+                    throw new AppException(ExceptionEnum.CourseHasDayOff);
+
+            }
+        }
+
+        private void ValidateTransferSessions(ICollection<SubscriptionSessionDto> newSessions , List<SubscriptionSession> remainingSessions, Course course)
+        {
+            var clubDayOffs = course.Club.ClubDaysoff
+                .ToList();
+
+            var courseDayOffs = course.CourseDaysOff.ToList();
+            var courseSchedules = course.CourseSchedule.ToList();
+ 
+            if (remainingSessions.Count != newSessions.Count)
+                throw new AppException(ExceptionEnum.InvalidSessionsCount);
+            foreach (var session in newSessions)
+            {
+                var validSchedule = courseSchedules.Any(x =>  x.DayOfWeek == session.DayOfWeek 
+                                                         && session.StartTime >= x.StartTime && session.EndTime <= x.EndTime);
+
+                if (!validSchedule)
+                    throw new AppException(ExceptionEnum.InvalidCourseScheduleSession);
+
+                if (session.EndTime <= session.StartTime)
+                    throw new AppException(ExceptionEnum.InvalidSessionTime);
+
+                var clubClosed = clubDayOffs.Any(x =>
+                    (x.Date != null && x.Date.Value == session.SessionDate) ||
+                    (x.IsWeekly && x.DayOfWeek == session.SessionDate.DayOfWeek));
+
+                if (clubClosed)
+                    throw new AppException(ExceptionEnum.ClubHasDayOff);
+
+                var courseClosed = courseDayOffs.Any(x =>
+                    (x.Date == session.SessionDate));
 
                 if (courseClosed)
                     throw new AppException(ExceptionEnum.CourseHasDayOff);
@@ -234,17 +390,20 @@ namespace SwimGo.Application.Services
             if (!plans.Any(x=>x.SessionCount==1))
                 throw new AppException(ExceptionEnum.CoursePricePlanNotFound);
 
-            CoursePricePlan bestPlan;
-            if (findBestPrice)
+            CoursePricePlan bestPlan = plans.FirstOrDefault(x => x.SessionCount == totalSessions);
+            if (bestPlan == null)
             {
-                bestPlan = plans
-                    .Where(x => x.SessionCount <= totalSessions)
-                    .OrderByDescending(x => x.SessionCount)
-                    .First();
-            }
-            else
-            {
-                bestPlan = plans.Where(x => x.SessionCount == 1).First();
+                if (findBestPrice)
+                {
+                    bestPlan = plans
+                        .Where(x => x.SessionCount <= totalSessions)
+                        .OrderByDescending(x => x.SessionCount)
+                        .First();
+                }
+                else
+                {
+                    bestPlan = plans.Where(x => x.SessionCount == 1).First();
+                }
             }
             var pricePerSession = bestPlan.Price / bestPlan.SessionCount;
 
