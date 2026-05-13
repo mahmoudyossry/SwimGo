@@ -89,6 +89,7 @@ namespace SwimGo.Infrastructure.Repositories
                 Result = await page.ToListAsync(),
                 Total = total ,
                 TotalInput = await query.Where(x => x.Amount > 0).SumAsync(x => x.Amount),
+                TotalOutput = await query.Where(x => x.Amount < 0).SumAsync(x => x.Amount),
                 TotalCash = await query.Where(x => x.PaymentMethod != PaymentMethodEnum.Visa).SumAsync(x => x.Amount),
                 TotalVisa = await query.Where(x => x.PaymentMethod == PaymentMethodEnum.Visa).SumAsync(x => x.Amount),
             };

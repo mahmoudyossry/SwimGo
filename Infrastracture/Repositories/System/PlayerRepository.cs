@@ -79,6 +79,7 @@ namespace SwimGo.Infrastructure.Repositories
                 .Include(x => x.Club)
                 .Include(x => x.Subscriptions.Where(s=>s.SubscriptionSessions.Any(ss=>ss.SessionDate>= currentDate))).ThenInclude(x=>x.SubscriptionSessions)
                 .Include(x => x.Subscriptions.Where(s => s.SubscriptionSessions.Any(ss => ss.SessionDate >= currentDate))).ThenInclude(x=>x.SubscriptionSchedule)
+                .Include(x => x.Subscriptions.Where(s => s.SubscriptionSessions.Any(ss => ss.SessionDate >= currentDate))).ThenInclude(x=>x.CourseType)
                 .Include(x => x.Subscriptions.Where(s => s.SubscriptionSessions.Any(ss => ss.SessionDate >= currentDate))).ThenInclude(x=>x.Course).ThenInclude(x=>x.Coach)
                 .FirstOrDefaultAsync(x => x.Id == id && !x.IsDeleted);
         }

@@ -84,11 +84,11 @@ namespace SwimGo.Infrastructure.Repositories
             }
             if (pagingInputDto.StartDate != null)
             {
-                query = query.Where(x => x.CreateDate >= pagingInputDto.StartDate.Value.Date);
+                query = query.Where(x => x.StartDate >= DateOnly.FromDateTime(pagingInputDto.StartDate.Value));
             }
             if (pagingInputDto.EndDate != null)
             {
-                query = query.Where(x => x.CreateDate <= pagingInputDto.EndDate.Value.Date);
+                query = query.Where(x => x.StartDate <= DateOnly.FromDateTime(pagingInputDto.EndDate.Value.Date));
             }
 
             var order = query.OrderBy(pagingInputDto.OrderByField + " " + pagingInputDto.OrderType);

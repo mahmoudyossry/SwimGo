@@ -25,6 +25,7 @@ namespace SwimGo.Infrastructure.UnitOfWorks
         public INotificationRepository Notification { get; }
         public IClubRepository Club { get; }
         public ICoachRepository Coach { get; }
+        public ICoachCardRepository CoachCard { get; }
         public IPlayerRepository Player { get; }
         public ICourseRepository Course { get; }
         public ISubscriptionRepository Subscription { get; }
@@ -36,6 +37,7 @@ namespace SwimGo.Infrastructure.UnitOfWorks
             , INotificationRepository Notification
             , IClubRepository Club
             , ICoachRepository Coach
+            , ICoachCardRepository CoachCard
             , IPlayerRepository Player
             , ICourseRepository Course
             , ISubscriptionRepository Subscription
@@ -49,6 +51,7 @@ namespace SwimGo.Infrastructure.UnitOfWorks
             this.Notification = Notification;
             this.Club = Club;
             this.Coach = Coach;
+            this.CoachCard = CoachCard;
             this.Player = Player;
             this.Course = Course;
             this.Subscription = Subscription;

@@ -102,6 +102,18 @@ namespace SwimGo.Application.Mapper
                 .ForMember(d=>d.ClubName,o=>o.MapFrom(s=>s.Club.Name));
             CreateMap<CoachDto, Coach>()
                 .ForMember(x => x.Courses, opt => opt.Ignore());
+            CreateMap<Coach, SubCoachDto>();
+
+            CreateMap<CoachCard, CoachCardDto>()
+                .ForMember(d => d.ClubName, o => o.MapFrom(s => s.Club.Name))
+                .ForMember(d => d.CourseTypeName, o => o.MapFrom(s => s.CourseType.Name));
+            CreateMap<CoachCardDto, CoachCard>()
+                .ForMember(x => x.Payments, opt => opt.Ignore())
+                .ForMember(x => x.CoachCardAttendances, opt => opt.Ignore());
+            CreateMap<CoachCardAttendance, CoachCardAttendanceDto>();
+            CreateMap<CoachCardAttendanceDto, CoachCardAttendance>()
+                .ForMember(x => x.CreateUserName, opt => opt.Ignore())
+                .ForMember(x => x.CreateDate, opt => opt.Ignore());
 
             CreateMap<Player, PlayerDto>()
                 .ForMember(d=>d.ClubName,o=>o.MapFrom(s=>s.Club.Name));
@@ -123,6 +135,7 @@ namespace SwimGo.Application.Mapper
 
 
             CreateMap<Subscription, SubscriptionDto>()
+                .ForMember(d => d.Coach, o => o.MapFrom(s => s.Course.Coach))
                 .ForMember(d => d.CourseName, o => o.MapFrom(s => s.Course.Name))
                 .ForMember(d => d.PlayerName, o => o.MapFrom(s => s.Player.FullName))
                 .ForMember(d => d.CourseTypeName, o => o.MapFrom(s => s.CourseType.Name))

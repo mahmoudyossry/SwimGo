@@ -354,6 +354,30 @@ namespace SwimGo.Infrastructure.DataConfiguration
                     Desc = "Club.UpdateDiscountPassword",
                     CategoryName = "Clubs",
                     Show = true
+                },
+                new Permission()
+                {
+                    Id = 44,
+                    Name = "CoachCard",
+                    Desc = "CoachCard",
+                    CategoryName = "Coaches",
+                    Show = true
+                },
+                new Permission()
+                {
+                    Id = 45,
+                    Name = "CoachCard.Create",
+                    Desc = "CoachCard.Create",
+                    CategoryName = "Coaches",
+                    Show = true
+                },
+                new Permission()
+                {
+                    Id = 46,
+                    Name = "CoachCard.TakeCardAttendance",
+                    Desc = "CoachCard.TakeCardAttendance",
+                    CategoryName = "Coaches",
+                    Show = true
                 }
             );
         }

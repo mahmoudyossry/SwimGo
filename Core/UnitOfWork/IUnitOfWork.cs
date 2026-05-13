@@ -17,6 +17,7 @@ namespace SwimGo.Core.UnitOfWork
         INotificationRepository Notification { get; }
         IClubRepository Club { get; }
         ICoachRepository Coach { get; }
+        ICoachCardRepository CoachCard { get; }
         IPlayerRepository Player { get; }
         ICourseRepository Course { get; }
         ISubscriptionRepository Subscription { get; }

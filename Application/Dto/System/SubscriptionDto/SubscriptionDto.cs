@@ -27,6 +27,7 @@ namespace SwimGo.Application.Dto
         public bool IsRenew { get; set; }
         public bool IsCourseChanged { get; set; }
         public SubPlayerDto Player { get; set; }
+        public SubCoachDto Coach { get; set; }
         public ICollection<SubscriptionScheduleDto> SubscriptionSchedule { get; set; }
         public ICollection<SubscriptionSessionDto> SubscriptionSessions { get; set; }
         public ICollection<PaymentDto> Payments { get; set; }

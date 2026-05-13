@@ -11,9 +11,15 @@ namespace SwimGo.Core.Entities
 {
     public class Payment : FullAuditEntity
     {
-        public long SubscriptionId { get; set; }
+        public long? SubscriptionId { get; set; }
         [ForeignKey("SubscriptionId")]
         public Subscription Subscription { get; set; }
+        public long? CoachCardId { get; set; }
+        [ForeignKey("CoachCardId")]
+        public CoachCard CoachCard { get; set; }
+        public long? RentLaneId { get; set; }
+        [ForeignKey("RentLaneId")]
+        public RentLane RentLane { get; set; }
         public decimal Amount { get; set; }
         public PaymentMethodEnum PaymentMethod { get; set; }
         public string Notes { get; set; }

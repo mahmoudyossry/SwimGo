@@ -529,6 +529,30 @@ namespace SwimGo.Infrastracture.Migrations
                             Desc = "Club.UpdateDiscountPassword",
                             Name = "Club.UpdateDiscountPassword",
                             Show = true
+                        },
+                        new
+                        {
+                            Id = 44L,
+                            CategoryName = "Coaches",
+                            Desc = "CoachCard",
+                            Name = "CoachCard",
+                            Show = true
+                        },
+                        new
+                        {
+                            Id = 45L,
+                            CategoryName = "Coaches",
+                            Desc = "CoachCard.Create",
+                            Name = "CoachCard.Create",
+                            Show = true
+                        },
+                        new
+                        {
+                            Id = 46L,
+                            CategoryName = "Coaches",
+                            Desc = "CoachCard.TakeCardAttendance",
+                            Name = "CoachCard.TakeCardAttendance",
+                            Show = true
                         });
                 });
 
@@ -784,6 +808,146 @@ namespace SwimGo.Infrastracture.Migrations
                     b.HasIndex("ClubId");
 
                     b.ToTable("Coaches");
+                });
+
+            modelBuilder.Entity("SwimGo.Core.Entities.CoachCard", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnOrder(0);
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<long>("ClubId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("CoachId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("CourseTypeId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("CreateDate")
+                        .HasColumnType("datetime2")
+                        .HasColumnOrder(5);
+
+                    b.Property<string>("CreateUser")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)")
+                        .HasColumnOrder(1);
+
+                    b.Property<string>("CreateUserName")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)")
+                        .HasColumnOrder(2);
+
+                    b.Property<decimal>("Discount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateOnly>("EndDate")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Name")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("Paid")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("Remaining")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("RemainingSessions")
+                        .HasColumnType("int");
+
+                    b.Property<DateOnly>("StartDate")
+                        .HasColumnType("date");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("Total")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("TotalSessions")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("UpdateDate")
+                        .HasColumnType("datetime2")
+                        .HasColumnOrder(6);
+
+                    b.Property<string>("UpdateUser")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)")
+                        .HasColumnOrder(3);
+
+                    b.Property<string>("UpdateUserName")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)")
+                        .HasColumnOrder(4);
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ClubId");
+
+                    b.HasIndex("CoachId");
+
+                    b.HasIndex("CourseTypeId");
+
+                    b.ToTable("CoachCard");
+                });
+
+            modelBuilder.Entity("SwimGo.Core.Entities.CoachCardAttendance", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnOrder(0);
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<long>("CoachCardId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("CreateDate")
+                        .HasColumnType("datetime2")
+                        .HasColumnOrder(5);
+
+                    b.Property<string>("CreateUser")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)")
+                        .HasColumnOrder(1);
+
+                    b.Property<string>("CreateUserName")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)")
+                        .HasColumnOrder(2);
+
+                    b.Property<string>("Note")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("UpdateDate")
+                        .HasColumnType("datetime2")
+                        .HasColumnOrder(6);
+
+                    b.Property<string>("UpdateUser")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)")
+                        .HasColumnOrder(3);
+
+                    b.Property<string>("UpdateUserName")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)")
+                        .HasColumnOrder(4);
+
+                    b.Property<int>("UsingSessionCount")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CoachCardId");
+
+                    b.ToTable("CoachCardAttendance");
                 });
 
             modelBuilder.Entity("SwimGo.Core.Entities.Course", b =>
@@ -1054,6 +1218,9 @@ namespace SwimGo.Infrastracture.Migrations
                     b.Property<decimal>("Amount")
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<long?>("CoachCardId")
+                        .HasColumnType("bigint");
+
                     b.Property<long>("CourseTypeId")
                         .HasColumnType("bigint");
 
@@ -1086,7 +1253,7 @@ namespace SwimGo.Infrastracture.Migrations
                     b.Property<int>("PaymentMethod")
                         .HasColumnType("int");
 
-                    b.Property<long>("SubscriptionId")
+                    b.Property<long?>("SubscriptionId")
                         .HasColumnType("bigint");
 
                     b.Property<DateTime?>("UpdateDate")
@@ -1104,6 +1271,8 @@ namespace SwimGo.Infrastracture.Migrations
                         .HasColumnOrder(4);
 
                     b.HasKey("Id");
+
+                    b.HasIndex("CoachCardId");
 
                     b.HasIndex("CourseTypeId");
 
@@ -1747,6 +1916,44 @@ namespace SwimGo.Infrastracture.Migrations
                     b.Navigation("Club");
                 });
 
+            modelBuilder.Entity("SwimGo.Core.Entities.CoachCard", b =>
+                {
+                    b.HasOne("SwimGo.Core.Entities.Club", "Club")
+                        .WithMany()
+                        .HasForeignKey("ClubId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SwimGo.Core.Entities.Coach", "Coach")
+                        .WithMany()
+                        .HasForeignKey("CoachId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SwimGo.Core.Entities.CourseType", "CourseType")
+                        .WithMany()
+                        .HasForeignKey("CourseTypeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Club");
+
+                    b.Navigation("Coach");
+
+                    b.Navigation("CourseType");
+                });
+
+            modelBuilder.Entity("SwimGo.Core.Entities.CoachCardAttendance", b =>
+                {
+                    b.HasOne("SwimGo.Core.Entities.CoachCard", "CoachCard")
+                        .WithMany("CoachCardAttendances")
+                        .HasForeignKey("CoachCardId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CoachCard");
+                });
+
             modelBuilder.Entity("SwimGo.Core.Entities.Course", b =>
                 {
                     b.HasOne("SwimGo.Core.Entities.Club", "Club")
@@ -1831,6 +2038,10 @@ namespace SwimGo.Infrastracture.Migrations
 
             modelBuilder.Entity("SwimGo.Core.Entities.Payment", b =>
                 {
+                    b.HasOne("SwimGo.Core.Entities.CoachCard", "CoachCard")
+                        .WithMany("Payments")
+                        .HasForeignKey("CoachCardId");
+
                     b.HasOne("SwimGo.Core.Entities.CourseType", "CourseType")
                         .WithMany()
                         .HasForeignKey("CourseTypeId")
@@ -1839,9 +2050,9 @@ namespace SwimGo.Infrastracture.Migrations
 
                     b.HasOne("SwimGo.Core.Entities.Subscription", "Subscription")
                         .WithMany("Payments")
-                        .HasForeignKey("SubscriptionId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("SubscriptionId");
+
+                    b.Navigation("CoachCard");
 
                     b.Navigation("CourseType");
 
@@ -1984,6 +2195,13 @@ namespace SwimGo.Infrastracture.Migrations
             modelBuilder.Entity("SwimGo.Core.Entities.Coach", b =>
                 {
                     b.Navigation("Courses");
+                });
+
+            modelBuilder.Entity("SwimGo.Core.Entities.CoachCard", b =>
+                {
+                    b.Navigation("CoachCardAttendances");
+
+                    b.Navigation("Payments");
                 });
 
             modelBuilder.Entity("SwimGo.Core.Entities.Course", b =>
