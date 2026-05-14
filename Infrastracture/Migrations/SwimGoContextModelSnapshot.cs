@@ -569,6 +569,14 @@ namespace SwimGo.Infrastracture.Migrations
                             Desc = "RentLane.Create",
                             Name = "RentLane.Create",
                             Show = true
+                        },
+                        new
+                        {
+                            Id = 49L,
+                            CategoryName = "Dashboard",
+                            Desc = "Dashboard",
+                            Name = "Dashboard",
+                            Show = true
                         });
                 });
 
@@ -1031,8 +1039,8 @@ namespace SwimGo.Infrastracture.Migrations
                         .HasColumnType("bit")
                         .HasColumnOrder(7);
 
-                    b.Property<int>("Level")
-                        .HasColumnType("int");
+                    b.Property<long>("LevelId")
+                        .HasColumnType("bigint");
 
                     b.Property<int>("MaxPlayersPerSlot")
                         .HasColumnType("int");
@@ -1070,6 +1078,10 @@ namespace SwimGo.Infrastracture.Migrations
                     b.HasIndex("CoachId");
 
                     b.HasIndex("CourseTypeId");
+
+                    b.HasIndex("LevelId");
+
+                    b.HasIndex("StartDate");
 
                     b.ToTable("Courses");
                 });
@@ -1604,6 +1616,8 @@ namespace SwimGo.Infrastracture.Migrations
 
                     b.HasIndex("PlayerId");
 
+                    b.HasIndex("StartDate");
+
                     b.ToTable("Subscriptions");
                 });
 
@@ -1679,6 +1693,8 @@ namespace SwimGo.Infrastracture.Migrations
                     b.HasIndex("AttendanceById");
 
                     b.HasIndex("PlayerId");
+
+                    b.HasIndex("SessionDate");
 
                     b.HasIndex("SubscriptionId");
 
@@ -2107,11 +2123,19 @@ namespace SwimGo.Infrastracture.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("SwimGo.Core.Entities.Level", "Level")
+                        .WithMany()
+                        .HasForeignKey("LevelId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.Navigation("Club");
 
                     b.Navigation("Coach");
 
                     b.Navigation("CourseType");
+
+                    b.Navigation("Level");
                 });
 
             modelBuilder.Entity("SwimGo.Core.Entities.CourseDayOff", b =>

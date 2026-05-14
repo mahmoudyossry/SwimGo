@@ -100,6 +100,9 @@ namespace SwimGo.Infrastructure.Data
                 .HasForeignKey(uc => uc.AttendanceById)
                 .OnDelete(DeleteBehavior.Restrict);
 
+            builder.Entity<SubscriptionSession>().HasIndex(x => x.SessionDate);
+            builder.Entity<Subscription>().HasIndex(x => x.StartDate);
+            builder.Entity<Course>().HasIndex(x => x.StartDate);
             //builder.Entity<Player>()
             //   .HasOne(e => (ApplicationUser)e.AppUser)
             //   .WithOne()

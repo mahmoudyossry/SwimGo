@@ -89,7 +89,7 @@ namespace SwimGo.Infrastructure.Repositories
 
             if (pagingInputDto.Level != null)
             {
-                query = query.Where(x => x.Level == pagingInputDto.Level);
+                query = query.Where(x => x.LevelId == pagingInputDto.Level);
             }
 
             if (pagingInputDto.Type != null)

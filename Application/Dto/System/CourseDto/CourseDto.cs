@@ -20,7 +20,7 @@ namespace SwimGo.Application.Dto
         public bool IsAutoRenew { get; set; }
         public bool AutoRenewSessionBased { get; set; } // session based / end date based
         public bool CalcBestPrice { get; set; }
-        public int Level { get; set; }
+        public long Level { get; set; }
         public int AgeGroup { get; set; }
         public int Gender { get; set; }
         public long CourseTypeId { get; set; }

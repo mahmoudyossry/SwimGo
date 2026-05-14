@@ -20,5 +20,10 @@ namespace SwimGo.Core.Repositories
         Task<List<SubscriptionSession>> GetSessions(List<long> sessionsId);
         Task<List<SubscriptionSession>> GetSessionsForUpdateAttendance(DateTime date);
         Task<bool> IsDateHasSessions(long clubId, long? courseId, DateTime date, bool isWeekly);
+        Task<List<SubscriptionMonthCountDto>> GetLast3MonthsCount(long clubId);
+        Task<List<SubscriptionLevelDto>> GetGroupedByLevel(DashboardInputDto inputDto);
+        Task<AttendanceRateDto> GetAttendanceRate(DashboardInputDto inputDto);
+        Task<List<TopCoachRevenueDto>> GetTopRevenueCoaches(DashboardInputDto inputDto);
+        Task<RevenueSummaryDto> GetRevenueSummary(DashboardInputDto inputDto);
     }
 }

@@ -131,9 +131,11 @@ namespace SwimGo.Application.Mapper
 
 
             CreateMap<Course, CourseDto>()
+                .ForMember(d => d.Level, o => o.MapFrom(s => s.LevelId))
                 .ForMember(d => d.CoachName, o => o.MapFrom(s => s.Coach.FullName))
                 .ForMember(d => d.ClubName, o => o.MapFrom(s => s.Club.Name));
             CreateMap<CourseDto, Course>()
+                .ForMember(d=>d.LevelId,o=>o.MapFrom(s=>s.Level))
                 .ForMember(d => d.Subscriptions, o => o.Ignore());
                 //.ForMember(d => d.CourseSchedule, o => o.Ignore());
             CreateMap<CourseSchedule, CourseScheduleDto>().ReverseMap();

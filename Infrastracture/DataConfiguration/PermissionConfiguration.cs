@@ -394,6 +394,14 @@ namespace SwimGo.Infrastructure.DataConfiguration
                     Desc = "RentLane.Create",
                     CategoryName = "Coaches",
                     Show = true
+                },
+                new Permission()
+                {
+                    Id = 49,
+                    Name = "Dashboard",
+                    Desc = "Dashboard",
+                    CategoryName = "Dashboard",
+                    Show = true
                 }
             );
         }

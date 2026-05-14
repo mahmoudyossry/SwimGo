@@ -26,7 +26,9 @@ namespace SwimGo.Core.Entities
         public bool AutoRenewSessionBased { get; set; } // session based / end date based
         public bool IsActive { get; set; }
         public bool CalcBestPrice { get; set; }
-        public int Level { get; set; }
+        public long LevelId { get; set; }
+        [ForeignKey("LevelId")]
+        public Level Level { get; set; }
         public int AgeGroup { get; set; }
         public int Gender { get; set; }
         public long CourseTypeId { get; set; }
