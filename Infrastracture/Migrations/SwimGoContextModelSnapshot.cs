@@ -553,6 +553,22 @@ namespace SwimGo.Infrastracture.Migrations
                             Desc = "CoachCard.TakeCardAttendance",
                             Name = "CoachCard.TakeCardAttendance",
                             Show = true
+                        },
+                        new
+                        {
+                            Id = 47L,
+                            CategoryName = "Coaches",
+                            Desc = "RentLane",
+                            Name = "RentLane",
+                            Show = true
+                        },
+                        new
+                        {
+                            Id = 48L,
+                            CategoryName = "Coaches",
+                            Desc = "RentLane.Create",
+                            Name = "RentLane.Create",
+                            Show = true
                         });
                 });
 
@@ -1253,6 +1269,9 @@ namespace SwimGo.Infrastracture.Migrations
                     b.Property<int>("PaymentMethod")
                         .HasColumnType("int");
 
+                    b.Property<long?>("RentLaneId")
+                        .HasColumnType("bigint");
+
                     b.Property<long?>("SubscriptionId")
                         .HasColumnType("bigint");
 
@@ -1275,6 +1294,8 @@ namespace SwimGo.Infrastracture.Migrations
                     b.HasIndex("CoachCardId");
 
                     b.HasIndex("CourseTypeId");
+
+                    b.HasIndex("RentLaneId");
 
                     b.HasIndex("SubscriptionId");
 
@@ -1368,6 +1389,118 @@ namespace SwimGo.Infrastracture.Migrations
                     b.HasIndex("ClubId");
 
                     b.ToTable("Players");
+                });
+
+            modelBuilder.Entity("SwimGo.Core.Entities.RentLane", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnOrder(0);
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<long>("ClubId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("CoachId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("CourseTypeId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("CreateDate")
+                        .HasColumnType("datetime2")
+                        .HasColumnOrder(5);
+
+                    b.Property<string>("CreateUser")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)")
+                        .HasColumnOrder(1);
+
+                    b.Property<string>("CreateUserName")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)")
+                        .HasColumnOrder(2);
+
+                    b.Property<string>("DeleteUserId")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)")
+                        .HasColumnOrder(8);
+
+                    b.Property<decimal>("Discount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateOnly>("EndDate")
+                        .HasColumnType("date");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit")
+                        .HasColumnOrder(7);
+
+                    b.Property<string>("Name")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("Paid")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("Remaining")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateOnly>("StartDate")
+                        .HasColumnType("date");
+
+                    b.Property<decimal>("Total")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime?>("UpdateDate")
+                        .HasColumnType("datetime2")
+                        .HasColumnOrder(6);
+
+                    b.Property<string>("UpdateUser")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)")
+                        .HasColumnOrder(3);
+
+                    b.Property<string>("UpdateUserName")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)")
+                        .HasColumnOrder(4);
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ClubId");
+
+                    b.HasIndex("CoachId");
+
+                    b.HasIndex("CourseTypeId");
+
+                    b.ToTable("RentLane");
+                });
+
+            modelBuilder.Entity("SwimGo.Core.Entities.RentLaneDay", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnOrder(0);
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<int>("DayOfWeek")
+                        .HasColumnType("int");
+
+                    b.Property<int>("LaneNumber")
+                        .HasColumnType("int");
+
+                    b.Property<long>("RentLaneId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RentLaneId");
+
+                    b.ToTable("RentLaneDay");
                 });
 
             modelBuilder.Entity("SwimGo.Core.Entities.Subscription", b =>
@@ -2048,6 +2181,10 @@ namespace SwimGo.Infrastracture.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("SwimGo.Core.Entities.RentLane", "RentLane")
+                        .WithMany("Payments")
+                        .HasForeignKey("RentLaneId");
+
                     b.HasOne("SwimGo.Core.Entities.Subscription", "Subscription")
                         .WithMany("Payments")
                         .HasForeignKey("SubscriptionId");
@@ -2055,6 +2192,8 @@ namespace SwimGo.Infrastracture.Migrations
                     b.Navigation("CoachCard");
 
                     b.Navigation("CourseType");
+
+                    b.Navigation("RentLane");
 
                     b.Navigation("Subscription");
                 });
@@ -2068,6 +2207,44 @@ namespace SwimGo.Infrastracture.Migrations
                         .IsRequired();
 
                     b.Navigation("Club");
+                });
+
+            modelBuilder.Entity("SwimGo.Core.Entities.RentLane", b =>
+                {
+                    b.HasOne("SwimGo.Core.Entities.Club", "Club")
+                        .WithMany()
+                        .HasForeignKey("ClubId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SwimGo.Core.Entities.Coach", "Coach")
+                        .WithMany()
+                        .HasForeignKey("CoachId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SwimGo.Core.Entities.CourseType", "CourseType")
+                        .WithMany()
+                        .HasForeignKey("CourseTypeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Club");
+
+                    b.Navigation("Coach");
+
+                    b.Navigation("CourseType");
+                });
+
+            modelBuilder.Entity("SwimGo.Core.Entities.RentLaneDay", b =>
+                {
+                    b.HasOne("SwimGo.Core.Entities.RentLane", "RentLane")
+                        .WithMany("RentLaneDays")
+                        .HasForeignKey("RentLaneId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("RentLane");
                 });
 
             modelBuilder.Entity("SwimGo.Core.Entities.Subscription", b =>
@@ -2218,6 +2395,13 @@ namespace SwimGo.Infrastracture.Migrations
             modelBuilder.Entity("SwimGo.Core.Entities.Player", b =>
                 {
                     b.Navigation("Subscriptions");
+                });
+
+            modelBuilder.Entity("SwimGo.Core.Entities.RentLane", b =>
+                {
+                    b.Navigation("Payments");
+
+                    b.Navigation("RentLaneDays");
                 });
 
             modelBuilder.Entity("SwimGo.Core.Entities.Subscription", b =>

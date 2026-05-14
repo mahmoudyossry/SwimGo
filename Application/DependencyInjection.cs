@@ -26,6 +26,7 @@ namespace SwimGo.Application
             services.AddScoped<IClubService, ClubService>();
             services.AddScoped<ICoachService, CoachService>();
             services.AddScoped<ICoachCardService, CoachCardService>();
+            services.AddScoped<IRentLaneService, RentLaneService>();
             services.AddScoped<IPlayerService, PlayerService>();
             services.AddScoped<ICourseService, CourseService>();
             services.AddScoped<ISubscriptionService, SubscriptionService>();

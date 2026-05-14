@@ -33,7 +33,7 @@ namespace SwimGo.API.Controllers
         [ProducesResponseType(StatusCodes.Status200OK)]
         [Route("[action]")]
         [AppAuthorize]
-        public async Task<PagingResultDto<CourseDto>> GetAllForPoolMap([FromQuery] PoolMapPagingInputDto pagingInputDto)
+        public async Task<PoolMapResultDto> GetAllForPoolMap([FromQuery] PoolMapPagingInputDto pagingInputDto)
         {
             return await service.GetAllForPoolMap(pagingInputDto);
         }

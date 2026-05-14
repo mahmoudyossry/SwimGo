@@ -378,6 +378,22 @@ namespace SwimGo.Infrastructure.DataConfiguration
                     Desc = "CoachCard.TakeCardAttendance",
                     CategoryName = "Coaches",
                     Show = true
+                },
+                new Permission()
+                {
+                    Id = 47,
+                    Name = "RentLane",
+                    Desc = "RentLane",
+                    CategoryName = "Coaches",
+                    Show = true
+                },
+                new Permission()
+                {
+                    Id = 48,
+                    Name = "RentLane.Create",
+                    Desc = "RentLane.Create",
+                    CategoryName = "Coaches",
+                    Show = true
                 }
             );
         }

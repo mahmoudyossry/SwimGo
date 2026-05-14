@@ -74,11 +74,12 @@ namespace SwimGo.Application.Services
 
             return response;
         }
-        public  async Task<PagingResultDto<CourseDto>> GetAllForPoolMap(PoolMapPagingInputDto pagingInputDto)
+        public  async Task<PoolMapResultDto> GetAllForPoolMap(PoolMapPagingInputDto pagingInputDto)
         {
             var result = await unitOfWork.Course.GetAllForPoolMap(pagingInputDto);
-
-            var list = mapper.Map<IList<CourseDto>>(result.Items);
+            var rentLanes = await unitOfWork.RentLane.GetAllForPoolMap(pagingInputDto.CoachId, pagingInputDto.CourseDateTime);
+            var list = mapper.Map<List<CourseDto>>(result.Items);
+            var rentLaneList = mapper.Map<List<RentLaneDto>>(rentLanes);
             if(!pagingInputDto.IsCoachView)
             {
                 foreach(var course in list)
@@ -89,10 +90,10 @@ namespace SwimGo.Application.Services
                     course.CurrentLaneNumber = courseSchedule?.LaneId ?? 0;
                 }
             }
-            var response = new PagingResultDto<CourseDto>
+            var response = new PoolMapResultDto
             {
-                Result = list,
-                Total = result.TotalCount
+                Courses = list,
+                RentLanes = rentLaneList
             };
 
             return response;

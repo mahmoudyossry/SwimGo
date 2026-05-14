@@ -115,6 +115,13 @@ namespace SwimGo.Application.Mapper
                 .ForMember(x => x.CreateUserName, opt => opt.Ignore())
                 .ForMember(x => x.CreateDate, opt => opt.Ignore());
 
+            CreateMap<RentLane, RentLaneDto>()
+                .ForMember(d => d.ClubName, o => o.MapFrom(s => s.Club.Name))
+                .ForMember(d => d.CourseTypeName, o => o.MapFrom(s => s.CourseType.Name));
+            CreateMap<RentLaneDto, RentLane>()
+                .ForMember(x => x.Payments, opt => opt.Ignore())
+                .ForMember(x => x.RentLaneDays, opt => opt.Ignore());
+            CreateMap<RentLaneDay, RentLaneDayDto>().ReverseMap();
             CreateMap<Player, PlayerDto>()
                 .ForMember(d=>d.ClubName,o=>o.MapFrom(s=>s.Club.Name));
             CreateMap<PlayerDto, Player>()
