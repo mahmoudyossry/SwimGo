@@ -402,6 +402,14 @@ namespace SwimGo.Infrastructure.DataConfiguration
                     Desc = "Dashboard",
                     CategoryName = "Dashboard",
                     Show = true
+                },
+                new Permission()
+                {
+                    Id = 50,
+                    Name = "Payment.AddExpenses",
+                    Desc = "Payment.AddExpenses",
+                    CategoryName = "Payments",
+                    Show = true
                 }
             );
         }

@@ -38,5 +38,14 @@ namespace SwimGo.API.Controllers
             return await service.GetById(id);
         }
 
+        [HttpPost]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [Route("[action]")]
+        [AppAuthorize(Permissions = "Payment.AddExpenses")]
+        public async Task<ActionResult<PaymentDto>> AddExpenses([FromBody] PaymentDto input)
+        {
+            return await service.AddExpenses(input);
+        }
+
     }
 }

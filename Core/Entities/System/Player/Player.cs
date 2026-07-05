@@ -25,6 +25,9 @@ namespace SwimGo.Core.Entities
         public bool IsActive { get; set; }
         public DateTime BirthDate { get; set; }
         public string ImagePath { get; set; }
+        public long? ParentId { get; set; }
+        [ForeignKey("ParentId")]
+        public Parent Parent { get; set; }
         public ICollection<Subscription> Subscriptions { get; set; }
     }
 }

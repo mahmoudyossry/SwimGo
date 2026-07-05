@@ -10,6 +10,7 @@ namespace SwimGo.Core.Repositories
         Task<Course> GetWithChildrenAsync(long id);
         Task<Course> GetWithChildrenForValidationAsync(long id);
         Task<Course> GetWithActiveSubscriptions(long id, DateTime courseDateTime);
+        Task<List<Course>> GetCoursesForUpdateEndDate(DateTime date , int pitchSize);
         Task<List<LaneCapacityDto>> GetReservedCapacity(long clubId,DateTime? courseStartDate, DayOfWeek day, TimeSpan slotFrom, TimeSpan slotTo);
     }
 }

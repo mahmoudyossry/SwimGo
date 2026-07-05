@@ -11,7 +11,7 @@ namespace SwimGo.Core.Entities
 {
     public class CourseType : Entity
     {
-        public long ClubId { get; set; }
+        public long? ClubId { get; set; }
         [ForeignKey("ClubId")]
         public Club Club { get; set; }
         public string Name { get; set; }

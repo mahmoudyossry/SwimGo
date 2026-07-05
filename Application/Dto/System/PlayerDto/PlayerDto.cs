@@ -20,6 +20,7 @@ namespace SwimGo.Application.Dto
         public bool IsActive { get; set; }
         public DateTime BirthDate { get; set; }
         public string ImagePath { get; set; }
+        public long? ParentId { get; set; }
         public ICollection<SubscriptionDto> Subscriptions { get; set; }
     }
 }

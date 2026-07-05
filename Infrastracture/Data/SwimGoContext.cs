@@ -34,7 +34,7 @@ namespace SwimGo.Infrastructure.Data
         private readonly RoleConfiguration roleConfiguration;
         private readonly RolePermissionConfiguration rolePermissionConfiguration;
         private readonly UserConfiguration userConfiguration;
-        private readonly CourtTypeConfiguration courtTypeConfiguration;
+        private readonly CourseTypeConfiguration courseTypeConfiguration;
 
         public SwimGoContext(DbContextOptions<SwimGoContext> options
                         , GlobalInfo globalInfo
@@ -51,7 +51,7 @@ namespace SwimGo.Infrastructure.Data
                         , RoleConfiguration roleConfiguration
                         , PermissionConfiguration permissionConfiguration
                         , UserConfiguration userConfiguration
-                        , CourtTypeConfiguration courtTypeConfiguration
+                        , CourseTypeConfiguration courseTypeConfiguration
             ) : base(options)
         {
             this.globalInfo = globalInfo;
@@ -68,7 +68,7 @@ namespace SwimGo.Infrastructure.Data
             this.roleConfiguration = roleConfiguration;
             this.rolePermissionConfiguration = rolePermissionConfiguration;
             this.userConfiguration = userConfiguration;
-            this.courtTypeConfiguration = courtTypeConfiguration;
+            this.courseTypeConfiguration = courseTypeConfiguration;
         }
         public DbSet<Permission> Permissions { get; set; }
         public DbSet<RolePermission> RolePermissions { get; set; }
@@ -79,6 +79,7 @@ namespace SwimGo.Infrastructure.Data
         public DbSet<Player> Players { get; set; }
         public DbSet<Subscription> Subscriptions { get; set; }
         public DbSet<SubscriptionSession> SubscriptionSessions { get; set; }
+        public DbSet<Level> Level { get; set; }
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
@@ -154,7 +155,7 @@ namespace SwimGo.Infrastructure.Data
             builder.ApplyConfiguration(userRolesConfiguration);
             builder.ApplyConfiguration(roleConfiguration);
             builder.ApplyConfiguration(rolePermissionConfiguration);
-            builder.ApplyConfiguration(courtTypeConfiguration);
+            builder.ApplyConfiguration(courseTypeConfiguration);
         }
 
         private void SetGlobalFilters(ModelBuilder builder)

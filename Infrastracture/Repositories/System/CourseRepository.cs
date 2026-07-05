@@ -87,6 +87,11 @@ namespace SwimGo.Infrastructure.Repositories
                 query = query.Where(x => x.ClubId == pagingInputDto.ClubId);
             }
 
+            if (pagingInputDto.CoachId != null)
+            {
+                query = query.Where(x => x.CoachId == pagingInputDto.CoachId);
+            }
+
             if (pagingInputDto.Level != null)
             {
                 query = query.Where(x => x.LevelId == pagingInputDto.Level);
@@ -188,6 +193,11 @@ namespace SwimGo.Infrastructure.Repositories
             if (pagingInputDto.ClubId != null)
             {
                 query = query.Where(x => x.ClubId == pagingInputDto.ClubId);
+            }
+
+            if (pagingInputDto.CoachId != null)
+            {
+                query = query.Where(x => x.CoachId == pagingInputDto.CoachId);
             }
 
             if (pagingInputDto.CourseDateTime != default)
@@ -360,6 +370,14 @@ namespace SwimGo.Infrastructure.Repositories
             }
 
             return result;
+        }
+        public async Task<List<Course>> GetCoursesForUpdateEndDate(DateTime date,int pitchSize)
+        {
+            return await context
+                .Set<Course>().AsNoTracking().Include(x=>x.CourseSchedule)
+                .Where(x => x.IsAutoRenew && !x.IsDeleted && x.EndDate < DateOnly.FromDateTime(date)
+                ).Take(pitchSize)
+                .ToListAsync();
         }
     }
 }

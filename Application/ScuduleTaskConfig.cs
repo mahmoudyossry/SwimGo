@@ -21,6 +21,16 @@ namespace SwimGo.Application
                             TimeZone = TimeZoneInfo.Utc
                         });
 
+            RecurringJob.AddOrUpdate(
+                  "UpdateCoursesEndDate",
+                   () =>
+                      serviceProvider.CreateScope().ServiceProvider.GetRequiredService<IHangFireService>().UpdateCoursesEndDate(),
+                  "0 1 * * *",
+                        new RecurringJobOptions
+                        {
+                            TimeZone = TimeZoneInfo.Utc
+                        });
+
         }
     }
 

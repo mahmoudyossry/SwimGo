@@ -33,7 +33,7 @@ namespace SwimGo.API.Controllers
         [ProducesResponseType(StatusCodes.Status200OK)]
         [Route("[action]")]
         [AppAuthorize(Permissions = "Dashboard")]
-        public async Task<List<SubscriptionLevelDto>> GetGroupedByLevel(DashboardInputDto inputDto)
+        public async Task<List<SubscriptionLevelDto>> GetGroupedByLevel([FromQuery]DashboardInputDto inputDto)
         {
             return await service.GetGroupedByLevel(inputDto);
         }
@@ -42,7 +42,7 @@ namespace SwimGo.API.Controllers
         [ProducesResponseType(StatusCodes.Status200OK)]
         [Route("[action]")]
         [AppAuthorize(Permissions = "Dashboard")]
-        public async Task<AttendanceRateDto> GetAttendanceRate(DashboardInputDto inputDto)
+        public async Task<AttendanceRateDto> GetAttendanceRate([FromQuery] DashboardInputDto inputDto)
         {
             return await service.GetAttendanceRate(inputDto);
         }
@@ -51,7 +51,7 @@ namespace SwimGo.API.Controllers
         [ProducesResponseType(StatusCodes.Status200OK)]
         [Route("[action]")]
         [AppAuthorize(Permissions = "Dashboard")]
-        public async Task<List<TopCoachRevenueDto>> GetTopRevenueCoaches(DashboardInputDto inputDto)
+        public async Task<List<TopCoachRevenueDto>> GetTopRevenueCoaches([FromQuery] DashboardInputDto inputDto)
         {
             return await service.GetTopRevenueCoaches(inputDto);
         }
@@ -60,7 +60,7 @@ namespace SwimGo.API.Controllers
         [ProducesResponseType(StatusCodes.Status200OK)]
         [Route("[action]")]
         [AppAuthorize(Permissions = "Dashboard")]
-        public async Task<RevenueSummaryDto> GetRevenueBlocks(DashboardInputDto inputDto)
+        public async Task<RevenueSummaryDto> GetRevenueBlocks([FromQuery] DashboardInputDto inputDto)
         {
             return await service.GetRevenueBlocks(inputDto);
         }

@@ -9,8 +9,10 @@ namespace SwimGo.Application.Dto
     {
         public long ClubId { get; set; }
         public string ClubName { get; set; }
-        public long CoachId { get; set; }
+        public long? CoachId { get; set; }
         public SubCoachDto Coach { get; set; }
+        public string CoachName { get; set; }
+        public string CoachPhone { get; set; }
         public string Name { get; set; }
         public DateOnly StartDate { get; set; }
         public DateOnly EndDate { get; set; }

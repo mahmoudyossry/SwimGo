@@ -13,5 +13,6 @@ namespace SwimGo.Application.Services.Interfaces
     public interface IPaymentService : IService<Payment, PaymentDto,PaymentDto>
     {
         Task<PaymentPageResult<PaymentDto>> GetAll(PaymentPagingInputDto pagingInputDto);
+        Task<PaymentDto> AddExpenses(PaymentDto input);
     }
 }

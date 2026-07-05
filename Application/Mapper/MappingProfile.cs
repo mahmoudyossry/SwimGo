@@ -106,6 +106,9 @@ namespace SwimGo.Application.Mapper
 
             CreateMap<CoachCard, CoachCardDto>()
                 .ForMember(d => d.ClubName, o => o.MapFrom(s => s.Club.Name))
+                .ForMember(d => d.CoachName, o => o.MapFrom(s => s.Coach == null? s.CoachName: s.Coach.FullName))
+                .ForMember(d => d.CoachPhone, o => o.MapFrom(s => s.Coach == null? s.CoachPhone: s.Coach.Phone))
+                .ForMember(d => d.ClubName, o => o.MapFrom(s => s.Club.Name))
                 .ForMember(d => d.CourseTypeName, o => o.MapFrom(s => s.CourseType.Name));
             CreateMap<CoachCardDto, CoachCard>()
                 .ForMember(x => x.Payments, opt => opt.Ignore())
@@ -117,6 +120,8 @@ namespace SwimGo.Application.Mapper
 
             CreateMap<RentLane, RentLaneDto>()
                 .ForMember(d => d.ClubName, o => o.MapFrom(s => s.Club.Name))
+                .ForMember(d => d.CoachName, o => o.MapFrom(s => s.Coach == null ? s.CoachName : s.Coach.FullName))
+                .ForMember(d => d.CoachPhone, o => o.MapFrom(s => s.Coach == null ? s.CoachPhone : s.Coach.Phone))
                 .ForMember(d => d.CourseTypeName, o => o.MapFrom(s => s.CourseType.Name));
             CreateMap<RentLaneDto, RentLane>()
                 .ForMember(x => x.Payments, opt => opt.Ignore())
@@ -135,7 +140,8 @@ namespace SwimGo.Application.Mapper
                 .ForMember(d => d.CoachName, o => o.MapFrom(s => s.Coach.FullName))
                 .ForMember(d => d.ClubName, o => o.MapFrom(s => s.Club.Name));
             CreateMap<CourseDto, Course>()
-                .ForMember(d=>d.LevelId,o=>o.MapFrom(s=>s.Level))
+                .ForMember(d => d.LevelId, o => o.MapFrom(s => s.Level))
+                .ForMember(d => d.Level, o => o.Ignore())
                 .ForMember(d => d.Subscriptions, o => o.Ignore());
                 //.ForMember(d => d.CourseSchedule, o => o.Ignore());
             CreateMap<CourseSchedule, CourseScheduleDto>().ReverseMap();

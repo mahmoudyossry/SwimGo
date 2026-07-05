@@ -156,6 +156,7 @@ namespace SwimGo.Application.Services
             entity.Paid += input.Amount;
             var payment = mapper.Map<Payment>(input);
             payment.CourseTypeId = entity.CourseTypeId;
+            payment.ClubId = entity.ClubId;
             if (entity.Payments == null)
                 entity.Payments = new List<Payment>();
             entity.Payments.Add(payment);
@@ -182,6 +183,7 @@ namespace SwimGo.Application.Services
                 if (entity.Payments == null)
                     entity.Payments = new List<Payment>();
                 payment.Amount = payment.Amount * -1;
+                payment.ClubId = entity.ClubId;
                 payment.CourseTypeId = entity.CourseTypeId;
                 payment.Notes =string.IsNullOrEmpty( payment.Notes)? "Refund for cancelled subscription": payment.Notes;
                 entity.Payments.Add(payment);
@@ -229,6 +231,7 @@ namespace SwimGo.Application.Services
             foreach(var payment in input.Payments)
             {
                 payment.CourseTypeId = course.CourseTypeId;
+                payment.ClubId=course.ClubId;
             }
             var total=CalculateSubscriptionTotal(input.TotalSessions, course.CoursePricePlan.ToList(),course.CalcBestPrice);
             if(total != input.Total)
@@ -387,7 +390,7 @@ namespace SwimGo.Application.Services
         private decimal CalculateSubscriptionTotal(int totalSessions, List<CoursePricePlan> plans, bool findBestPrice)
         {
 
-            if (!plans.Any(x=>x.SessionCount==1))
+            if (!findBestPrice && !plans.Any(x=>x.IsDefaultPlan))
                 throw new AppException(ExceptionEnum.CoursePricePlanNotFound);
 
             CoursePricePlan bestPlan = plans.FirstOrDefault(x => x.SessionCount == totalSessions);
@@ -402,12 +405,12 @@ namespace SwimGo.Application.Services
                 }
                 else
                 {
-                    bestPlan = plans.Where(x => x.SessionCount == 1).First();
+                    bestPlan = plans.Where(x => x.IsDefaultPlan).First();
                 }
             }
-            var pricePerSession = bestPlan.Price / bestPlan.SessionCount;
-
-            return totalSessions * pricePerSession;
+            var pricePerSession =Math.Ceiling(bestPlan.Price / bestPlan.SessionCount);
+            decimal total = pricePerSession * totalSessions;
+            return total;
         }
         public  async Task<bool> IsDateHasSessions(long clubId ,long? courseId, DateTime date ,bool isWeekly)
         {

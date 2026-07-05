@@ -47,9 +47,9 @@ namespace SwimGo.Application.Services
             , IUnitOfWork unitOfWork
             , IUserRoleRepository<IdentityUserRole<string>> userRole
             , GlobalInfo globalInfo
-            ,IPasswordHasher<ApplicationUser> passwordHasher
-            ,AppSettingsConfiguration appSettings
-            ):base(unitOfWork,mapper)
+            , IPasswordHasher<ApplicationUser> passwordHasher
+            , AppSettingsConfiguration appSettings
+            ) : base(unitOfWork, mapper)
         {
             this.userManager = userManager;
             this.mapper = mapper;
@@ -60,7 +60,7 @@ namespace SwimGo.Application.Services
             this.passwordHasher = passwordHasher;
             this.appSettings = appSettings;
         }
-        public  async Task<PagingResultDto<CourseDto>> GetAll(CoursePagingInputDto pagingInputDto)
+        public async Task<PagingResultDto<CourseDto>> GetAll(CoursePagingInputDto pagingInputDto)
         {
             var result = await unitOfWork.Course.GetAllAsync(pagingInputDto);
 
@@ -74,15 +74,15 @@ namespace SwimGo.Application.Services
 
             return response;
         }
-        public  async Task<PoolMapResultDto> GetAllForPoolMap(PoolMapPagingInputDto pagingInputDto)
+        public async Task<PoolMapResultDto> GetAllForPoolMap(PoolMapPagingInputDto pagingInputDto)
         {
             var result = await unitOfWork.Course.GetAllForPoolMap(pagingInputDto);
             var rentLanes = await unitOfWork.RentLane.GetAllForPoolMap(pagingInputDto.CoachId, pagingInputDto.CourseDateTime);
             var list = mapper.Map<List<CourseDto>>(result.Items);
             var rentLaneList = mapper.Map<List<RentLaneDto>>(rentLanes);
-            if(!pagingInputDto.IsCoachView)
+            if (!pagingInputDto.IsCoachView)
             {
-                foreach(var course in list)
+                foreach (var course in list)
                 {
                     var courseSchedule = result.Items.FirstOrDefault(x => x.Id == course.Id)?
                         .CourseSchedule.FirstOrDefault(x => x.DayOfWeek == (int)pagingInputDto.CourseDateTime.DayOfWeek);
@@ -100,7 +100,7 @@ namespace SwimGo.Application.Services
         }
         public override async Task<CourseDto> GetById(long id)
         {
-           var entity = await unitOfWork.Course.GetWithChildrenAsync(id);
+            var entity = await unitOfWork.Course.GetWithChildrenAsync(id);
 
             if (entity == null)
                 throw new AppException(ExceptionEnum.RecordNotExist);
@@ -110,9 +110,9 @@ namespace SwimGo.Application.Services
             return response;
         }
 
-        public async Task<CourseDto> GetWithActiveSubscriptions(long id,DateTime courseDateTime)
+        public async Task<CourseDto> GetWithActiveSubscriptions(long id, DateTime courseDateTime)
         {
-           var entity = await unitOfWork.Course.GetWithActiveSubscriptions(id, courseDateTime);
+            var entity = await unitOfWork.Course.GetWithActiveSubscriptions(id, courseDateTime);
 
             if (entity == null)
                 throw new AppException(ExceptionEnum.RecordNotExist);
@@ -124,20 +124,22 @@ namespace SwimGo.Application.Services
 
         public override async Task<CourseDto> Create(CourseDto input)
         {
-            if(!globalInfo.AssignedClubs.Contains(input.ClubId) && globalInfo.Type != UserTypeEnum.Admin && globalInfo.Type != UserTypeEnum.SubAdmin)
+            if (!globalInfo.AssignedClubs.Contains(input.ClubId) && globalInfo.Type != UserTypeEnum.Admin && globalInfo.Type != UserTypeEnum.SubAdmin)
                 throw new AppException(ExceptionEnum.NotAuthorized);
 
-            if(input.StartDate < DateOnly.FromDateTime( EgyptDateTime.GetCurrentEgDateTime()))
+            if (input.StartDate < DateOnly.FromDateTime(EgyptDateTime.GetCurrentEgDateTime()))
                 throw new AppException(ExceptionEnum.InvalidSlotDate);
-            if(input.SessionCount>0 && input.EndDate < input.StartDate)
+            if (input.SessionCount > 0 && input.EndDate < input.StartDate)
                 throw new AppException(ExceptionEnum.InvalidSlotDate);
-            if(input.SessionCount <= 0 )
+            if (input.SessionCount <= 0)
                 throw new AppException(ExceptionEnum.InvalidSessionsCount);
-            if(input.MinAllowedSessionCount < 1 || input.MaxPlayersPerSlot < 1)
+            if (input.MinAllowedSessionCount < 1 || input.MaxPlayersPerSlot < 1)
                 throw new AppException(ExceptionEnum.ModelNotValid);
-            if(input.CoursePricePlan.Count()<1)
+            if (input.CoursePricePlan.Count() < 1)
                 throw new AppException(ExceptionEnum.ModelNotValid);
-            var entity=await base.Create(input);
+            if(input.CoursePricePlan.Count(x => x.IsDefaultPlan) != 1 && !input.CalcBestPrice)
+                throw new AppException(ExceptionEnum.CoursePricePlanNotFound);
+            var entity = await base.Create(input);
             await unitOfWork.CompleteAsync();
             return entity;
         }
@@ -156,6 +158,8 @@ namespace SwimGo.Application.Services
                 throw new AppException(ExceptionEnum.ModelNotValid);
             if (input.CoursePricePlan.Count() < 1)
                 throw new AppException(ExceptionEnum.ModelNotValid);
+            if (input.CoursePricePlan.Count(x => x.IsDefaultPlan) != 1)
+                throw new AppException(ExceptionEnum.CoursePricePlanNotFound);
             var entity = await unitOfWork.Course.GetWithChildrenAsync(input.Id);
 
             if (entity == null)
@@ -185,11 +189,21 @@ namespace SwimGo.Application.Services
             await unitOfWork.CompleteAsync();
             return entity;
         }
-        public  async Task<List<LaneCapacityDto>> GetReservedCapacity(long clubId, DateTime? courseStartDate, DayOfWeek day, TimeSpan slotFrom, TimeSpan slotTo)
+        public async Task<List<LaneCapacityDto>> GetReservedCapacity(long clubId, DateTime? courseStartDate, DayOfWeek day, TimeSpan slotFrom, TimeSpan slotTo)
         {
-            if(courseStartDate == null)
+            if (courseStartDate == null)
                 courseStartDate = EgyptDateTime.GetCurrentEgDateTime();
-            return await unitOfWork.Course.GetReservedCapacity(clubId, courseStartDate.Value.Date , day ,slotFrom, slotTo);
+            return await unitOfWork.Course.GetReservedCapacity(clubId, courseStartDate.Value.Date, day, slotFrom, slotTo);
+        }
+        override public async Task Delete(long id)
+        {
+            var entity = await unitOfWork.Course.GetWithChildrenAsync(id);
+            if (entity == null)
+                throw new AppException(ExceptionEnum.RecordNotExist);
+            if (entity.Subscriptions.Any(x => x.EndDate > DateOnly.FromDateTime(EgyptDateTime.GetCurrentEgDateTime())))
+                throw new AppException(ExceptionEnum.OverlappingSubscription);
+            await base.Delete(id);
+            await unitOfWork.CompleteAsync();
         }
     }
 }

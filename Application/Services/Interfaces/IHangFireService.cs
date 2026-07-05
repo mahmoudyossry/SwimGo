@@ -7,5 +7,6 @@ namespace SwimGo.Application.Services.Interfaces
     public interface IHangFireService
     {
         Task UpdateSessionsAttendance();
+        Task UpdateCoursesEndDate();
     }
 }

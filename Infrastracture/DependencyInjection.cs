@@ -79,7 +79,7 @@ namespace SwimGo.Infrastructure
             services.AddScoped<RolePermissionConfiguration>();
             services.AddScoped<UserConfiguration>();
             services.AddScoped<UserRolesConfiguration>();
-            services.AddScoped<CourtTypeConfiguration>();
+            services.AddScoped<CourseTypeConfiguration>();
 
             services.AddScoped<ApplicationUserMapping>();
             services.AddScoped<ApplicationRoleMapping>();

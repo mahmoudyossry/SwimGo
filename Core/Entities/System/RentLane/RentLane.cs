@@ -14,9 +14,11 @@ namespace SwimGo.Core.Entities
         public long ClubId { get; set; }
         [ForeignKey("ClubId")]
         public Club Club { get; set; }
-        public long CoachId { get; set; }
+        public long? CoachId { get; set; }
         [ForeignKey("CoachId")]
         public Coach Coach { get; set; }
+        public string CoachName { get; set; }
+        public string CoachPhone { get; set; }
         public string Name { get; set; }
         public DateOnly StartDate { get; set; }
         public DateOnly EndDate { get; set; }

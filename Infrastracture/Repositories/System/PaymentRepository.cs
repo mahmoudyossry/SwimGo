@@ -34,7 +34,7 @@ namespace SwimGo.Infrastructure.Repositories
         {
             var query = dbSet.AsQueryable().AsNoTracking();
             query = query.Where(x => !x.IsDeleted &&
-                        (globalInfo.Type == UserTypeEnum.Admin || globalInfo.Type == UserTypeEnum.SubAdmin || globalInfo.AssignedClubs.Any(y => y == x.Subscription.ClubId)));
+                        (globalInfo.Type == UserTypeEnum.Admin || globalInfo.Type == UserTypeEnum.SubAdmin || globalInfo.AssignedClubs.Any(y => y == x.ClubId)));
 
             query = query.Include(x=>x.CourseType)
                 .Include(x => x.Subscription).ThenInclude(x => x.Player);
@@ -45,7 +45,12 @@ namespace SwimGo.Infrastructure.Repositories
 
             if (pagingInputDto.ClubId != null)
             {
-                query = query.Where(x => x.Subscription.ClubId == pagingInputDto.ClubId);
+                query = query.Where(x => x.ClubId == pagingInputDto.ClubId);
+            }
+
+            if (pagingInputDto.IsExpense != null)
+            {
+                query = query.Where(x => x.IsExpense == pagingInputDto.IsExpense);
             }
 
             if (pagingInputDto.SubscriptionId != null)

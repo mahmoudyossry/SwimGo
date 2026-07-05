@@ -15,6 +15,7 @@ namespace SwimGo.Core.Entities
         [ForeignKey("CourseId")]
         public Course Course { get; set; }
         public int SessionCount { get; set; }
+        public bool IsDefaultPlan { get; set; }
         public decimal Price { get; set; }
     }
 }

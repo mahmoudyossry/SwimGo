@@ -73,6 +73,8 @@ namespace SwimGo.Application.Services
 
         public override async Task<CoachCardDto> Create(CoachCardDto input)
         {
+            if(globalInfo.Type!=UserTypeEnum.Admin&&globalInfo.Type!=UserTypeEnum.SubAdmin && !globalInfo.AssignedClubs.Contains(input.ClubId))
+                throw new AppException(ExceptionEnum.ClubRequired);
             if (input.EndDate < input.StartDate)
                 throw new AppException(ExceptionEnum.InvalidSubcriptionDate);
             if (input.StartDate < DateOnly.FromDateTime(EgyptDateTime.GetCurrentEgDateTime()))
@@ -85,6 +87,11 @@ namespace SwimGo.Application.Services
                 throw new AppException(ExceptionEnum.InvalidPaidAmount);
             if (input.Discount < 0 || input.Discount > input.Total)
                 throw new AppException(ExceptionEnum.InvalidDiscount);
+            input.CourseTypeId =(int) CourseTypeEnum.CoachCards;
+            foreach (var item in input.Payments)
+            {
+                item.ClubId = input.ClubId;
+            }
             var club=await base.Create(input);
             await unitOfWork.CompleteAsync();
             return club;

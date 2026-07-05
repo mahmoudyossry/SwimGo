@@ -173,7 +173,7 @@ namespace SwimGo.Infrastructure.Repositories
                 .ToListAsync();
         }
 
-        public async Task<List<SubscriptionSession>> GetSessionsForUpdateAttendance(DateTime date)
+        public async Task<int> GetSessionsForUpdateAttendance(DateTime date)
         {
             return await context
                 .Set<SubscriptionSession>()
@@ -181,7 +181,10 @@ namespace SwimGo.Infrastructure.Repositories
                     x.AttendanceStatus == AttendanceStatusEnum.Upcoming
                     && x.SessionDate < DateOnly.FromDateTime(date.Date)
                 )
-                .ToListAsync();
+                .ExecuteUpdateAsync(setters => setters
+                .SetProperty(x => x.AttendanceStatus, AttendanceStatusEnum.Absent)
+                .SetProperty(x => x.Note, "System marked as absent")
+                );
         }
 
         public async Task<Subscription> GetWithPayments(long id)
@@ -306,31 +309,38 @@ namespace SwimGo.Infrastructure.Repositories
 
         public async Task<List<SubscriptionLevelDto>> GetGroupedByLevel(DashboardInputDto inputDto)
         {
-            var query = dbSet.AsQueryable().AsNoTracking();
+            var subscriptionsQuery = dbSet.AsQueryable().AsNoTracking();
 
-            query = query.Where(x => x.StartDate >= inputDto.DateFrom);
+            subscriptionsQuery = subscriptionsQuery
+                .Where(x => x.StartDate >= inputDto.DateFrom);
 
             if (inputDto.ClubId.HasValue && inputDto.ClubId.Value != 0)
             {
-                query = query.Where(x => x.ClubId == inputDto.ClubId.Value);
+                subscriptionsQuery = subscriptionsQuery
+                    .Where(x => x.ClubId == inputDto.ClubId.Value);
             }
             else
             {
-                query = query.Where(x =>
+                subscriptionsQuery = subscriptionsQuery.Where(x =>
                     globalInfo.Type == UserTypeEnum.Admin
                     || globalInfo.Type == UserTypeEnum.SubAdmin
                     || globalInfo.AssignedClubs.Any(y => y == x.ClubId)
                 );
             }
 
-            var result = await query
-                .GroupBy(x => new { x.Course.LevelId, x.Course.Level.Name })
-                .Select(g => new SubscriptionLevelDto
-                {
-                    LevelId = g.Key.LevelId,
-                    LevelName = g.Key.Name,
-                    SubscriptionsCount = g.Count(),
-                })
+            var result = await context.Level
+                .AsNoTracking()
+                .GroupJoin(
+                    subscriptionsQuery,
+                    level => level.Id,
+                    subscription => subscription.Course.LevelId,
+                    (level, subscriptions) => new SubscriptionLevelDto
+                    {
+                        LevelId = level.Id,
+                        LevelName = level.Name,
+                        SubscriptionsCount = subscriptions.Count()
+                    }
+                )
                 .ToListAsync();
 
             return result;

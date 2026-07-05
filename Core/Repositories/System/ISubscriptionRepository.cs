@@ -18,7 +18,7 @@ namespace SwimGo.Core.Repositories
         Task<Subscription> GetLastPlayerCourseSubscription(long playerId, long courseId);
         Task<Subscription> GetWithSessions(long id);
         Task<List<SubscriptionSession>> GetSessions(List<long> sessionsId);
-        Task<List<SubscriptionSession>> GetSessionsForUpdateAttendance(DateTime date);
+        Task<int> GetSessionsForUpdateAttendance(DateTime date);
         Task<bool> IsDateHasSessions(long clubId, long? courseId, DateTime date, bool isWeekly);
         Task<List<SubscriptionMonthCountDto>> GetLast3MonthsCount(long clubId);
         Task<List<SubscriptionLevelDto>> GetGroupedByLevel(DashboardInputDto inputDto);

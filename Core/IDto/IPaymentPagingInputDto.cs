@@ -11,5 +11,6 @@ namespace SwimGo.Core.IDto
         public DateTime? StartDate { get; set; }
         public DateTime? EndDate { get; set; }
         public int? Status { get; set; }
+        public bool? IsExpense { get; set; }
     }
 }

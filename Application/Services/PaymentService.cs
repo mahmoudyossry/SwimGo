@@ -89,6 +89,29 @@ namespace SwimGo.Application.Services
                 .Map<PaymentDto>(entity);
             return response;
         }
+        public async Task<PaymentDto> AddExpenses(PaymentDto input)
+        {
+            if (globalInfo.Type != UserTypeEnum.Admin && globalInfo.Type != UserTypeEnum.SubAdmin && !globalInfo.AssignedClubs.Contains(input.ClubId))
+                throw new AppException(ExceptionEnum.ClubRequired);
+            input.CourseTypeId = (int)CourseTypeEnum.Expenses;
+            if(input.Amount <= 0)
+            {
+                throw new AppException(ExceptionEnum.InvalidAmount);
+            }
+            input.Amount = input.Amount * -1;
+            var payment = mapper.Map<Payment>(input);
+            if (payment is null)
+            {
+                throw new AppException(ExceptionEnum.MapperIssue);
+            }
+            payment.IsExpense = true;
+            payment.SubscriptionId = null;
+            var entity = await unitOfWork.Payment.AddAsync(payment);
 
+            await unitOfWork.CompleteAsync();
+
+            var response = mapper.Map<PaymentDto>(entity);
+            return response;
+        }
     }
 }

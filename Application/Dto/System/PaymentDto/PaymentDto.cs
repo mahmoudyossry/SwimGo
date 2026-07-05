@@ -9,6 +9,7 @@ namespace SwimGo.Application.Dto
     public class PaymentDto : EntityDto
     {
         public long SubscriptionId { get; set; }
+        public long ClubId { get; set; }
         public decimal Amount { get; set; }
         public PaymentMethodEnum PaymentMethod { get; set; }
         public string Notes { get; set; }
