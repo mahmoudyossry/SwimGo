@@ -60,6 +60,8 @@ namespace SwimGo.Core.Global
             { 47, "Overlapping subscription detected" },
             {48, "Cannot add day off because sessions already exist for this day"},
             {49, "Invalid slot duration"},
+            {50, "Player Already Exist"},
+            {51, "Parent Already Exist"},
         };
     }
 }

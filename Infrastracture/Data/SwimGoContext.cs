@@ -89,6 +89,16 @@ namespace SwimGo.Infrastructure.Data
                 .HasForeignKey(uc => uc.UserId)
                 .OnDelete(DeleteBehavior.Cascade);
 
+            builder.Entity<Player>()
+               .HasOne(e => (ApplicationUser)e.User)
+               .WithOne()
+               .HasForeignKey<Player>(e => e.UserId);
+
+            builder.Entity<Parent>()
+               .HasOne(e => (ApplicationUser)e.User)
+               .WithOne()
+               .HasForeignKey<Parent>(e => e.UserId);
+
             builder.Entity<UserClub>()
                 .HasOne(uc => uc.Club)
                 .WithMany(c => c.UserClubs)
@@ -99,6 +109,18 @@ namespace SwimGo.Infrastructure.Data
                 .HasOne(uc => (ApplicationUser)uc.AttendanceBy)
                 .WithMany(c => c.AttendanceSessions)
                 .HasForeignKey(uc => uc.AttendanceById)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            builder.Entity<Conversation>()
+                .HasOne(uc => (ApplicationUser)uc.SenderUser)
+                .WithMany(c => c.Conversations)
+                .HasForeignKey(uc => uc.SenderUserId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            builder.Entity<ConversationMessage>()
+                .HasOne(uc => (ApplicationUser)uc.SenderUser)
+                .WithMany(c => c.ConversationMessages)
+                .HasForeignKey(uc => uc.SenderUserId)
                 .OnDelete(DeleteBehavior.Restrict);
 
             builder.Entity<SubscriptionSession>().HasIndex(x => x.SessionDate);

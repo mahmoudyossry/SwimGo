@@ -31,6 +31,7 @@ namespace SwimGo.Infrastructure.UnitOfWorks
         public ICourseRepository Course { get; }
         public ISubscriptionRepository Subscription { get; }
         public IPaymentRepository Payment { get; }
+        public IConversationRepository Conversation { get; }
         public IRepository<SubscriptionSession> SubscriptionSession { get; }
 
         public UnitOfWork(SwimGoContext _context
@@ -44,6 +45,7 @@ namespace SwimGo.Infrastructure.UnitOfWorks
             , ICourseRepository Course
             , ISubscriptionRepository Subscription
             , IPaymentRepository Payment
+            , IConversationRepository Conversation
             , IRepository<SubscriptionSession> SubscriptionSession
             )
         {
@@ -59,6 +61,7 @@ namespace SwimGo.Infrastructure.UnitOfWorks
             this.Course = Course;
             this.Subscription = Subscription;
             this.Payment = Payment;
+            this.Conversation = Conversation;
             this.SubscriptionSession = SubscriptionSession;
         }
 

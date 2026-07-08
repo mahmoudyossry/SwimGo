@@ -65,8 +65,11 @@ namespace SwimGo.Application.Services
         }
         public override async Task<PlayerDto> GetById(long id)
         {
-           var entity = await unitOfWork.Player.GetWithChildrenAsync(id);
-
+            Player entity;
+            if (globalInfo.Type == UserTypeEnum.Player || globalInfo.Type == UserTypeEnum.Parent)
+                entity = await unitOfWork.Player.GetWithChildrenForPlayerAsync(id);
+            else
+                entity = await unitOfWork.Player.GetWithChildrenAsync(id);
             if (entity == null)
                 throw new AppException(ExceptionEnum.RecordNotExist);
 
@@ -79,33 +82,110 @@ namespace SwimGo.Application.Services
         {
             if (globalInfo.Type!=UserTypeEnum.Admin && globalInfo.Type != UserTypeEnum.SubAdmin && !globalInfo.AssignedClubs.Contains(input.ClubId))
                 throw new AppException(ExceptionEnum.NotAuthorized);
-            if (await unitOfWork.Player.IsPhoneExistsAsync(input.ClubId, input.Phone))
-                throw new AppException(ExceptionEnum.PhoneAlreadyExist);
-
-
-            var entity = mapper.Map<Player>(input);
-            if (entity is null)
+            var player = await unitOfWork.Player.GetPlayerByPhone(input.Phone);
+            if (player != null)
             {
-                throw new AppException(ExceptionEnum.MapperIssue);
+                if (player.PlayerClubs.Any(pc => pc.ClubId == input.ClubId))
+                    throw new AppException(ExceptionEnum.PlayerAlreadyExist);
+                player.PlayerClubs.Add(new PlayerClub { ClubId = input.ClubId, PlayerId = player.Id });
+                if (input.NewSubscription != null)
+                {
+                    await subscriptionService.ValidateSubscription(input.NewSubscription);
+                    if (player.Subscriptions == null)
+                        player.Subscriptions = new List<Subscription>();
+                    var subscription = mapper.Map<Subscription>(input.NewSubscription);
+                    subscription.SubscriptionSessions = subscription.SubscriptionSessions?
+                        .Select(s =>
+                        {
+                            s.PlayerId = 0;
+                            s.Player = player;
+                            return s;
+                        }).ToList();
+                    player.Subscriptions.Add(subscription);
+                }
+                await unitOfWork.CompleteAsync();
+                return mapper.Map<PlayerDto>(player);
             }
-            if (input.NewSubscription != null)
+            else
             {
-                await subscriptionService.ValidateSubscription(input.NewSubscription);
-                entity.Subscriptions = new List<Subscription>();
-                var subscription = mapper.Map<Subscription>(input.NewSubscription);
-                subscription.SubscriptionSessions = subscription.SubscriptionSessions?
-                    .Select(s => {
-                        s.PlayerId = 0; 
-                        s.Player = entity;
-                        return s;
-                    }).ToList();
-                entity.Subscriptions.Add(subscription);
-            }
-            var player = await unitOfWork.Player.AddAsync(entity);
-            await unitOfWork.CompleteAsync();
+                bool isOpenTransaction = false;
+                //add parent if not exists
+                if (!input.ParentId.HasValue && input.NewParent != null)
+                {
+                    var isExists = await unitOfWork.Player.IsParentPhoneExistsAsync(input.NewParent.Phone);
+                    if (isExists)
+                        throw new AppException(ExceptionEnum.PhoneAlreadyExist);
+                    var parentUser = new ApplicationUser()
+                    {
+                        Email = input.NewParent.Email,
+                        UserName = Guid.NewGuid().ToString(),
+                        PhoneNumber = input.NewParent.Phone,
+                        Type = Core.Global.Enum.UserTypeEnum.Parent,
+                        FullName = input.NewParent.FullName,
+                        IsActive = true,
+                        ImgProfilePath = input.NewParent.ImagePath
+                    };
+                    var parent = mapper.Map<Parent>(input.NewParent);
+                    unitOfWork.BeginTran();
+                    isOpenTransaction = true;
+                    var result = await userManager.CreateAsync(parentUser, parentUser.PhoneNumber);
 
-            var response = mapper.Map<PlayerDto>(player);
-            return response;
+                    if (!result.Succeeded)
+                        throw new AppException(ExceptionEnum.RecordCreationFailed);
+                    parent.UserId = parentUser.Id;
+                    var parentEntity = await unitOfWork.Player.AddParentAsync(parent);
+                    await unitOfWork.CompleteAsync();
+                    input.ParentId = parentEntity.Id;
+                }
+                // add player
+                var playerUser = new ApplicationUser()
+                {
+                    Email = input.Email,
+                    UserName = Guid.NewGuid().ToString(),
+                    PhoneNumber = input.Phone,
+                    Type = Core.Global.Enum.UserTypeEnum.Player,
+                    FullName = input.FullName,
+                    IsActive = true,
+                    ImgProfilePath = input.ImagePath
+                };
+                if(!isOpenTransaction)
+                    unitOfWork.BeginTran();
+
+                var result1 = await userManager.CreateAsync(playerUser, playerUser.PhoneNumber);
+
+                if (!result1.Succeeded)
+                    throw new AppException(ExceptionEnum.RecordCreationFailed);
+
+                var entity = mapper.Map<Player>(input);
+                if (entity is null)
+                {
+                    throw new AppException(ExceptionEnum.MapperIssue);
+                }
+
+                if(entity.PlayerClubs == null)
+                    entity.PlayerClubs = new List<PlayerClub>();
+                entity.PlayerClubs.Add(new PlayerClub { ClubId = input.ClubId});
+
+                if (input.NewSubscription != null)
+                {
+                    await subscriptionService.ValidateSubscription(input.NewSubscription);
+                    entity.Subscriptions = new List<Subscription>();
+                    var subscription = mapper.Map<Subscription>(input.NewSubscription);
+                    subscription.SubscriptionSessions = subscription.SubscriptionSessions?
+                        .Select(s =>
+                        {
+                            s.PlayerId = 0;
+                            s.Player = entity;
+                            return s;
+                        }).ToList();
+                    entity.Subscriptions.Add(subscription);
+                }
+                var playerEntity = await unitOfWork.Player.AddAsync(entity);
+                await unitOfWork.CompleteAsync();
+                unitOfWork.CommitTran();
+                var response = mapper.Map<PlayerDto>(playerEntity);
+                return response;
+            }
         }
         public override async Task<PlayerDto> Update(PlayerDto input)
         {
@@ -117,17 +197,54 @@ namespace SwimGo.Application.Services
             if (entity == null)
                 throw new AppException(ExceptionEnum.RecordNotExist);
 
+            bool isOpenTransaction = false;
+            if (!input.ParentId.HasValue && input.Parent != null)
+            {
+                var isExists = await unitOfWork.Player.IsParentPhoneExistsAsync(input.Parent.Phone);
+                if (isExists)
+                    throw new AppException(ExceptionEnum.ParentAlreadyExist);
+                var parentUser = new ApplicationUser()
+                {
+                    Email = input.Parent.Email,
+                    UserName = Guid.NewGuid().ToString(),
+                    PhoneNumber = input.Parent.Phone,
+                    Type = Core.Global.Enum.UserTypeEnum.Parent,
+                    FullName = input.Parent.FullName,
+                    IsActive = true,
+                    ImgProfilePath = input.Parent.ImagePath
+                };
+                var parent = mapper.Map<Parent>(input.Parent);
+                unitOfWork.BeginTran();
+                isOpenTransaction = true;
+                var result = await userManager.CreateAsync(parentUser, parentUser.PhoneNumber);
+
+                if (!result.Succeeded)
+                    throw new AppException(ExceptionEnum.RecordCreationFailed);
+                parent.UserId = parentUser.Id;
+                var parentEntity = await unitOfWork.Player.AddParentAsync(parent);
+                await unitOfWork.CompleteAsync();
+                input.ParentId = parentEntity.Id;
+            }
             mapper.Map(input, entity, typeof(PlayerDto), typeof(Player));
 
             await unitOfWork.CompleteAsync();
+            if (isOpenTransaction)
+                unitOfWork.CommitTran();
             return input;
         }
-        public  async Task<bool> UpgradeLevel(long playerId ,int newLevel)
+        public  async Task<bool> UpgradeLevel(ChangeSkillLevelDto input)
         {
-            var entity = await unitOfWork.Player.GetByIdAsync(playerId);
+            var entity = await unitOfWork.Player.GetByIdAsync(input.PlayerId);
             if(entity == null)
                 throw new AppException(ExceptionEnum.RecordNotExist);
-            entity.SkillLevel = newLevel;
+            entity.SkillLevel = input.SkillLevel;
+            entity.Floating = input.Floating;
+            entity.Breathing = input.Breathing;
+            entity.Freestyle = input.Freestyle;
+            entity.Backstroke = input.Backstroke;
+            entity.Butterfly = input.Butterfly;
+            entity.Starts = input.Starts;
+            entity.LevelNote = input.LevelNote;
 
             return await unitOfWork.CompleteAsync () > 0;
         }
@@ -140,6 +257,26 @@ namespace SwimGo.Application.Services
             var isExist = await unitOfWork.Player.IsPhoneExistsAsync(clubId, phone);
 
             return isExist;
+        }
+
+        public  async Task<ParentDto> GetParentByPhone(string phone)
+        {
+            var parent = await unitOfWork.Player.GetParentByPhone(phone);
+
+            return mapper.Map<ParentDto>(parent);
+        }
+        public  async Task<List<PlayerDto>> GetMyChildren()
+        {
+            var parent = await unitOfWork.Player.GetPlayerChildren(globalInfo.AccountUserId.Value);
+
+            return mapper.Map<List<PlayerDto>>(parent);
+        }
+
+        public  async Task<PlayerDto> GetPlayerByPhone(string phone)
+        {
+            var player = await unitOfWork.Player.GetPlayerByPhone(phone);
+
+            return mapper.Map<PlayerDto>(player);
         }
     }
 }

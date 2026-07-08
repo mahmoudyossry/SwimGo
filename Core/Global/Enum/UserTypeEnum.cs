@@ -14,5 +14,6 @@ namespace SwimGo.Core.Global.Enum
         Staff=4,
         Player=5,
         Coach=6,
+        Parent=7,
     }
 }

@@ -6,6 +6,14 @@ namespace SwimGo.Core.Repositories
     public interface IPlayerRepository : IRepository<Player>
     {
         Task<Player> GetWithChildrenAsync(long id);
+        Task<Player> GetWithChildrenForPlayerAsync(long id);
+        Task<Player> GetPlayerByPhone(string phoneNumber, long? ignoreId = null);
+        Task<Player> GetPlayerByUserId(string userId, long? ignoreId = null);
+        Task<Parent> GetParentByUserId(string userId, long? ignoreId = null);
         Task<bool> IsPhoneExistsAsync(long clubId, string phone, long? ignoreId = null);
+        Task<bool> IsParentPhoneExistsAsync(string phoneNumber, long? ignoreId = null);
+        Task<Parent> AddParentAsync(Parent entity);
+        Task<Parent> GetParentByPhone(string phoneNumber, long? ignoreId = null);
+        Task<List<Player>> GetPlayerChildren(long parentId);
     }
 }

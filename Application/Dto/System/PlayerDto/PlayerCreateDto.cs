@@ -22,5 +22,6 @@ namespace SwimGo.Application.Dto
         public string ImagePath { get; set; }
         public long? ParentId { get; set; }
         public SubscriptionDto NewSubscription { get; set; }
+        public ParentDto NewParent { get; set; }
     }
 }

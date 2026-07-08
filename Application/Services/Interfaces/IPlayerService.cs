@@ -13,6 +13,9 @@ namespace SwimGo.Application.Services.Interfaces
     public interface IPlayerService : IService<Player, PlayerDto, PlayerCreateDto, PlayerDto,PlayerDto>
     {
         Task<bool> IsPhoneExists(long clubId, string phone);
-        Task<bool> UpgradeLevel(long playerId, int newLevel);
+        Task<bool> UpgradeLevel(ChangeSkillLevelDto input);
+        Task<ParentDto> GetParentByPhone(string phone);
+        Task<PlayerDto> GetPlayerByPhone(string phone);
+        Task<List<PlayerDto>> GetMyChildren();
     }
 }

@@ -32,6 +32,7 @@ namespace SwimGo.Application
             services.AddScoped<ISubscriptionService, SubscriptionService>();
             services.AddScoped<IPaymentService, PaymentService>();
             services.AddScoped<IDashboardService, DashboardService>();
+            services.AddScoped<IConversationService, ConversationService>();
 
             services.AddScoped(typeof(IService<,,>), typeof(BaseService<,,>));
             services.AddScoped(typeof(IFileService), typeof(FileService));

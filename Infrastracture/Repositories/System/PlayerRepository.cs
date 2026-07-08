@@ -36,7 +36,7 @@ namespace SwimGo.Infrastructure.Repositories
             var query = dbSet.AsQueryable().AsNoTracking();
             query = query.Include(x => x.Subscriptions.Where(s => s.SubscriptionSessions.Any(ss => ss.SessionDate >= currentDate)));
             query =query.Where(x => !x.IsDeleted &&
-                        (globalInfo.Type == UserTypeEnum.Admin || globalInfo.Type == UserTypeEnum.SubAdmin || globalInfo.AssignedClubs.Any(y => y == x.ClubId)));
+                        (globalInfo.Type == UserTypeEnum.Admin || globalInfo.Type == UserTypeEnum.SubAdmin || x.PlayerClubs.Any(pc => globalInfo.AssignedClubs.Contains(pc.ClubId))));
 
             if (pagingInputDto.HiddenFilter != null)
             {
@@ -45,7 +45,7 @@ namespace SwimGo.Infrastructure.Repositories
 
             if (pagingInputDto.ClubId != null)
             {
-                query = query.Where(x=>x.ClubId==pagingInputDto.ClubId);
+                query = query.Where(x=>x.PlayerClubs.Any(y=>y.ClubId == pagingInputDto.ClubId));
             }
 
             if (pagingInputDto.IsActive != null)
@@ -75,8 +75,22 @@ namespace SwimGo.Infrastructure.Repositories
         {
             var currentDate = DateOnly.FromDateTime(EgyptDateTime.GetCurrentEgDateTime().Date);
             return await dbSet
-                .Where(x => globalInfo.Type == UserTypeEnum.Admin || globalInfo.Type == UserTypeEnum.SubAdmin || globalInfo.AssignedClubs.Any(y => y == x.ClubId))
-                .Include(x => x.Club)
+                .Where(x => globalInfo.Type == UserTypeEnum.Admin || globalInfo.Type == UserTypeEnum.SubAdmin 
+                || x.PlayerClubs.Any(pc => globalInfo.AssignedClubs.Contains(pc.ClubId)))
+                .Include(x => x.Subscriptions.Where(s=> globalInfo.AssignedClubs.Contains(s.ClubId) && s.SubscriptionSessions.Any(ss=>ss.SessionDate>= currentDate))).ThenInclude(x=>x.SubscriptionSessions)
+                .Include(x => x.Subscriptions.Where(s => globalInfo.AssignedClubs.Contains(s.ClubId)&& s.SubscriptionSessions.Any(ss => ss.SessionDate >= currentDate))).ThenInclude(x=>x.SubscriptionSchedule)
+                .Include(x => x.Subscriptions.Where(s => globalInfo.AssignedClubs.Contains(s.ClubId) && s.SubscriptionSessions.Any(ss => ss.SessionDate >= currentDate))).ThenInclude(x=>x.CourseType)
+                .Include(x => x.Subscriptions.Where(s => globalInfo.AssignedClubs.Contains(s.ClubId) && s.SubscriptionSessions.Any(ss => ss.SessionDate >= currentDate))).ThenInclude(x=>x.Course).ThenInclude(x=>x.Coach)
+                .FirstOrDefaultAsync(x => x.Id == id && !x.IsDeleted);
+        }
+
+        public async Task<Player> GetWithChildrenForPlayerAsync(long id)
+        {
+            var currentDate = DateOnly.FromDateTime(EgyptDateTime.GetCurrentEgDateTime().Date);
+            return await dbSet
+                .Where(x => 
+                (globalInfo.Type == UserTypeEnum.Player && globalInfo.UserId == x.UserId) 
+                || (globalInfo.Type == UserTypeEnum.Parent && x.ParentId==globalInfo.AccountUserId))
                 .Include(x => x.Subscriptions.Where(s=>s.SubscriptionSessions.Any(ss=>ss.SessionDate>= currentDate))).ThenInclude(x=>x.SubscriptionSessions)
                 .Include(x => x.Subscriptions.Where(s => s.SubscriptionSessions.Any(ss => ss.SessionDate >= currentDate))).ThenInclude(x=>x.SubscriptionSchedule)
                 .Include(x => x.Subscriptions.Where(s => s.SubscriptionSessions.Any(ss => ss.SessionDate >= currentDate))).ThenInclude(x=>x.CourseType)
@@ -87,8 +101,8 @@ namespace SwimGo.Infrastructure.Repositories
         public async Task<bool> IsPhoneExistsAsync(long clubId , string phoneNumber, long? ignoreId = null)
         {
             var query = dbSet.AsNoTracking()
-                .Where(x => globalInfo.Type == UserTypeEnum.Admin || globalInfo.Type == UserTypeEnum.SubAdmin || globalInfo.AssignedClubs.Any(y => y == x.ClubId))
-                .Where(x => x.ClubId==clubId && x.Phone == phoneNumber && !x.IsDeleted);
+                .Where(x => globalInfo.Type == UserTypeEnum.Admin || globalInfo.Type == UserTypeEnum.SubAdmin || x.PlayerClubs.Any(pc => globalInfo.AssignedClubs.Contains(pc.ClubId)))
+                .Where(x => x.PlayerClubs.Any(pc=>pc.ClubId ==clubId) && x.Phone == phoneNumber && !x.IsDeleted);
             if (ignoreId.HasValue)
                 query = query.Where(x => x.Id != ignoreId);
 
@@ -96,6 +110,82 @@ namespace SwimGo.Infrastructure.Repositories
                 return true;
 
             return false;
+        }
+        public async Task<Player> GetPlayerByPhone(string phoneNumber, long? ignoreId = null)
+        {
+            var query = dbSet.Include(x => x.PlayerClubs).Include(x=>x.Subscriptions).Include(x=>x.Parent)
+                .Where(x => x.Phone == phoneNumber && !x.IsDeleted);
+            if (ignoreId.HasValue)
+                query = query.Where(x => x.Id != ignoreId);
+
+            if (await query.FirstOrDefaultAsync() !=null)
+                return await query.FirstOrDefaultAsync();
+
+            return null;
+        }
+        public async Task<Parent> GetParentByPhone(string phoneNumber, long? ignoreId = null)
+        {
+            var query = context.Set<Parent>()
+                .Where(x => x.Phone == phoneNumber && !x.IsDeleted);
+            if (ignoreId.HasValue)
+                query = query.Where(x => x.Id != ignoreId);
+
+            if (await query.FirstOrDefaultAsync() !=null)
+                return await query.FirstOrDefaultAsync();
+
+            return null;
+        }
+
+        public async Task<Player> GetPlayerByUserId(string userId, long? ignoreId = null)
+        {
+            var query = context.Set<Player>()
+                .Where(x => x.UserId == userId && !x.IsDeleted);
+            if (ignoreId.HasValue)
+                query = query.Where(x => x.Id != ignoreId);
+
+            if (await query.FirstOrDefaultAsync() !=null)
+                return await query.FirstOrDefaultAsync();
+
+            return null;
+        }
+
+        public async Task<Parent> GetParentByUserId(string userId, long? ignoreId = null)
+        {
+            var query = context.Set<Parent>()
+                .Where(x => x.UserId == userId && !x.IsDeleted);
+            if (ignoreId.HasValue)
+                query = query.Where(x => x.Id != ignoreId);
+
+            if (await query.FirstOrDefaultAsync() !=null)
+                return await query.FirstOrDefaultAsync();
+
+            return null;
+        }
+
+        public async Task<List<Player>> GetPlayerChildren(long parentId)
+        {
+            var query = context.Set<Player>().AsNoTracking()
+                .Where(x => x.ParentId == parentId && !x.IsDeleted);
+
+            return await query.ToListAsync();
+        }
+
+        public async Task<bool> IsParentPhoneExistsAsync(string phoneNumber, long? ignoreId = null)
+        {
+            var query = dbSet.AsNoTracking()
+                .Where(x => x.Phone == phoneNumber && !x.IsDeleted);
+            if (ignoreId.HasValue)
+                query = query.Where(x => x.Id != ignoreId);
+
+            if (await query.FirstOrDefaultAsync() !=null)
+                return true;
+
+            return false;
+        }
+        public  async Task<Parent> AddParentAsync(Parent entity)
+        {
+            await context.Set<Parent>().AddAsync(entity);
+            return entity;
         }
     }
 }

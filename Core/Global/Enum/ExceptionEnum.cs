@@ -61,5 +61,7 @@ namespace SwimGo.Core.Global
         OverlappingSubscription = 47,
         DayAlreadyHasSessions = 48,
         InvalidSlotDuration = 49,
+        PlayerAlreadyExist = 50,
+        ParentAlreadyExist = 51,
     }
 }

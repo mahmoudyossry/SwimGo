@@ -32,6 +32,8 @@ namespace SwimGo.Application.Filters
             var userId = context.HttpContext.User.Identities.FirstOrDefault().FindFirst("userId").Value;
 
             var type = context.HttpContext.User.Identities.FirstOrDefault().FindFirst("type").Value;
+            long accountUserId = 0;
+            long.TryParse(context.HttpContext.User.Identities.FirstOrDefault().FindFirst("accountUserId")?.Value,out accountUserId);
 
             var lang = context.HttpContext.Request.Headers.FirstOrDefault(x => x.Key == "lang").Value;
 
@@ -40,7 +42,7 @@ namespace SwimGo.Application.Filters
             var assignedClubIds = new List<long>();
             if (assignedClubClaim !=null)
                  assignedClubIds = JsonConvert.DeserializeObject<List<long>>(assignedClubClaim);
-            globalInfo.SetValues(userName, userId, lang, Enum.Parse<UserTypeEnum>(type),assignedClubIds);
+            globalInfo.SetValues(userName, userId, lang, Enum.Parse<UserTypeEnum>(type),assignedClubIds, accountUserId);
 
             var userManager = context.HttpContext.RequestServices.GetService<ApplicationUserManager>();
 

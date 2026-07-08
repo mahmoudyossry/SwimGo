@@ -68,6 +68,22 @@ namespace SwimGo.Application.Services
                 globalInfo.UserName = user.UserName;
                 globalInfo.Type = user.Type;
                 var userRoles = await userManager.GetRolesAsync(user);
+                if(user.Type == UserTypeEnum.Player)
+                {
+                    var player = await unitOfWork.Player.GetPlayerByUserId(user.Id);
+                    if (player != null)
+                    {
+                        globalInfo.AccountUserId = player.Id;
+                    }
+                }
+                else if(user.Type == UserTypeEnum.Parent)
+                {
+                    var parent = await unitOfWork.Player.GetParentByUserId(user.Id);
+                    if (parent != null)
+                    {
+                        globalInfo.AccountUserId = parent.Id;
+                    }
+                }
 
                 var authClaims = new List<Claim>
                 {
@@ -79,7 +95,10 @@ namespace SwimGo.Application.Services
                     new Claim(ClaimTypes.NameIdentifier, user.Id),
                     new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
                 };
-
+                if(globalInfo.AccountUserId.HasValue)
+                {
+                    authClaims.Add(new Claim("accountUserId", globalInfo.AccountUserId.Value.ToString()));
+                }
                 foreach (var userRole in userRoles)
                 {
                     authClaims.Add(new Claim(ClaimTypes.Role, userRole));

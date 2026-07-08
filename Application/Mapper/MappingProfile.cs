@@ -127,12 +127,13 @@ namespace SwimGo.Application.Mapper
                 .ForMember(x => x.Payments, opt => opt.Ignore())
                 .ForMember(x => x.RentLaneDays, opt => opt.Ignore());
             CreateMap<RentLaneDay, RentLaneDayDto>().ReverseMap();
-            CreateMap<Player, PlayerDto>()
-                .ForMember(d=>d.ClubName,o=>o.MapFrom(s=>s.Club.Name));
+            CreateMap<Player, PlayerDto>();
             CreateMap<PlayerDto, Player>()
                 .ForMember(x => x.Subscriptions, opt => opt.Ignore());
             CreateMap<Player, SubPlayerDto>();
             CreateMap<PlayerCreateDto, Player>();
+            CreateMap<Parent, ParentDto>();
+            CreateMap<ParentDto, Parent>();
 
 
             CreateMap<Course, CourseDto>()
@@ -170,6 +171,24 @@ namespace SwimGo.Application.Mapper
                 .ForMember(d=>d.PlayerName,o=>o.MapFrom(s=>s.Subscription.Player.FullName));
             CreateMap<PaymentDto, Payment>()
                 .ForMember(d=>d.CreateUser,o=>o.Ignore())
+                .ForMember(d=>d.CreateDate,o=>o.Ignore());
+
+            CreateMap<Conversation, ConversationDto>()
+                .ForMember(d => d.ClubName, o => o.MapFrom(s => s.Club.Name))
+                .ForMember(d => d.SenderName, o => o.MapFrom(s => s.SenderUser.FullName))
+                .ForMember(d => d.SenderPhone, o => o.MapFrom(s => s.SenderUser.PhoneNumber));
+            CreateMap<ConversationDto, Conversation>()
+                .ForMember(d=>d.CreateUser,o=>o.Ignore())
+                .ForMember(d=>d.LastMessageAt,o=>o.Ignore())
+                .ForMember(d=>d.CreateDate,o=>o.Ignore());
+
+            CreateMap<ConversationMessage, ConversationMessageDto>()
+                .ForMember(d => d.SenderUserName, o => o.MapFrom(s => s.SenderUser.FullName))
+                .ForMember(d => d.SenderUserPhone, o => o.MapFrom(s => s.SenderUser.PhoneNumber));
+            CreateMap<ConversationMessageDto, ConversationMessage>()
+                .ForMember(d=>d.CreateUser,o=>o.Ignore())
+                .ForMember(d=>d.SentAt,o=>o.Ignore())
+                .ForMember(d=>d.ConversationId,o=>o.Ignore())
                 .ForMember(d=>d.CreateDate,o=>o.Ignore());
 
             CreateMap<Level, LevelDto>().ReverseMap();

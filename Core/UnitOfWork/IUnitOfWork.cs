@@ -22,6 +22,7 @@ namespace SwimGo.Core.UnitOfWork
         IPlayerRepository Player { get; }
         ICourseRepository Course { get; }
         ISubscriptionRepository Subscription { get; }
+        IConversationRepository Conversation { get; }
         IPaymentRepository Payment { get; }
         IRepository<SubscriptionSession> SubscriptionSession { get; }
         
