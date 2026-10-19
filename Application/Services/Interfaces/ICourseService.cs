@@ -15,6 +15,8 @@ namespace SwimGo.Application.Services.Interfaces
         Task<PagingResultDto<CourseDto>> GetAll(CoursePagingInputDto pagingInputDto);
         Task<PoolMapResultDto> GetAllForPoolMap(PoolMapPagingInputDto pagingInputDto);
         Task<CourseDto> GetWithActiveSubscriptions(long id, DateTime courseDateTime);
+        Task NotifyAllInCourse(long courseId, string title, string body, string route);
+        void ValidateCreateNewCourse(CourseDto input);
         Task<List<LaneCapacityDto>> GetReservedCapacity(long clubId, DateTime? courseStartDate, DayOfWeek day, TimeSpan slotFrom, TimeSpan slotTo);
     }
 }

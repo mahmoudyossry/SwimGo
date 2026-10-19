@@ -15,7 +15,7 @@ namespace SwimGo.Application.Dto
         public bool IsActive { get; set; }
         public DateTime BirthDate { get; set; }
         public string ImagePath { get; set; }
-        public ICollection<PlayerDto> Players { get; set; }
+        public ICollection<ParentPlayerDto> Players { get; set; }
 
     }
 }

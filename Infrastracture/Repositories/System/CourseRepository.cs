@@ -379,5 +379,27 @@ namespace SwimGo.Infrastructure.Repositories
                 ).Take(pitchSize)
                 .ToListAsync();
         }
+        public async Task<Course> GetWithCurrentActivePlayerSubscriptions(long id)
+        {
+            var targetDate = DateOnly.FromDateTime(EgyptDateTime.GetCurrentEgDateTime());
+            var nextDate = targetDate.AddDays(1);
+            return await dbSet
+                .Where(x =>
+                    globalInfo.Type == UserTypeEnum.Admin
+                    || globalInfo.Type == UserTypeEnum.SubAdmin
+                    || globalInfo.AssignedClubs.Contains(x.ClubId)
+                )
+                .Include(x =>
+                    x.Subscriptions.Where(s =>
+                        !s.IsDeleted
+                        && s.Status != (int)SubscriptionStatusEnum.Cancelled
+                        && s.SubscriptionSessions.Any(ss =>
+                            ss.SessionDate >= targetDate && ss.SessionDate < nextDate
+                        )
+                    )
+                )
+                    .ThenInclude(x => x.Player).ThenInclude(x=>x.User)
+                .FirstOrDefaultAsync(x => x.Id == id && !x.IsDeleted);
+        }
     }
 }

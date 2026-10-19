@@ -150,12 +150,12 @@ namespace SwimGo.Infrastructure.Identity
 
             return (user, permissions);
         }
-        public async Task<ApplicationUser[]> GetUsersPermission(string permission)
+        public async Task<ApplicationUser[]> GetUsersPermission(string permission,long?clubId = null)
         {
             var context =  _context;
 
             return await context.Users
-                .Where(user =>
+                .Where(user => (clubId == null || user.UserClubs.Any(y => y.ClubId == clubId)) &&
                     user.UserRoles.Any(role => role.IsAdmin==true) ||
                     user.UserRoles.Any(role =>
                         role.RolePermissions.Any(rp =>

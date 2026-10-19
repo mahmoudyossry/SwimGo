@@ -77,7 +77,8 @@ namespace SwimGo.Application.Mapper
             CreateMap<ApplicationRole, RoleDto>();
 
             CreateMap<RolePermissionDto, RolePermission>();
-            CreateMap<RolePermission, RolePermissionDto>();
+            CreateMap<RolePermission, RolePermissionDto>()
+                .ForMember(d=>d.PermissionName,o=>o.MapFrom(s=> s.Permission.Name ?? s.PermissionName));
 
           
             CreateMap<Permission, PermissionDto>().ReverseMap();
@@ -106,7 +107,7 @@ namespace SwimGo.Application.Mapper
 
             CreateMap<CoachCard, CoachCardDto>()
                 .ForMember(d => d.ClubName, o => o.MapFrom(s => s.Club.Name))
-                .ForMember(d => d.CoachName, o => o.MapFrom(s => s.Coach == null? s.CoachName: s.Coach.FullName))
+                .ForMember(d => d.CoachName, o => o.MapFrom(s => s.Coach == null ? s.CoachName: s.Coach.FullName))
                 .ForMember(d => d.CoachPhone, o => o.MapFrom(s => s.Coach == null? s.CoachPhone: s.Coach.Phone))
                 .ForMember(d => d.ClubName, o => o.MapFrom(s => s.Club.Name))
                 .ForMember(d => d.CourseTypeName, o => o.MapFrom(s => s.CourseType.Name));
@@ -129,11 +130,16 @@ namespace SwimGo.Application.Mapper
             CreateMap<RentLaneDay, RentLaneDayDto>().ReverseMap();
             CreateMap<Player, PlayerDto>();
             CreateMap<PlayerDto, Player>()
+                .ForMember(x => x.PlayerClubs, opt => opt.Ignore())
                 .ForMember(x => x.Subscriptions, opt => opt.Ignore());
             CreateMap<Player, SubPlayerDto>();
             CreateMap<PlayerCreateDto, Player>();
             CreateMap<Parent, ParentDto>();
             CreateMap<ParentDto, Parent>();
+            CreateMap<PlayerDto, ParentPlayerDto>();
+            CreateMap<Player, ParentPlayerDto>();
+            CreateMap<PlayerClub, PlayerClubDto>()
+                .ForMember(x=>x.ClubName,o=>o.MapFrom(s=>s.Club.Name));
 
 
             CreateMap<Course, CourseDto>()
@@ -174,9 +180,9 @@ namespace SwimGo.Application.Mapper
                 .ForMember(d=>d.CreateDate,o=>o.Ignore());
 
             CreateMap<Conversation, ConversationDto>()
-                .ForMember(d => d.ClubName, o => o.MapFrom(s => s.Club.Name))
-                .ForMember(d => d.SenderName, o => o.MapFrom(s => s.SenderUser.FullName))
-                .ForMember(d => d.SenderPhone, o => o.MapFrom(s => s.SenderUser.PhoneNumber));
+                .ForMember(d => d.ClubName, o => o.MapFrom(s => s.Club.Name ?? "--"))
+                .ForMember(d => d.SenderName, o => o.MapFrom(s => s.SenderUser.FullName ?? "--"))
+                .ForMember(d => d.SenderPhone, o => o.MapFrom(s => s.SenderUser.PhoneNumber ?? "--"));
             CreateMap<ConversationDto, Conversation>()
                 .ForMember(d=>d.CreateUser,o=>o.Ignore())
                 .ForMember(d=>d.LastMessageAt,o=>o.Ignore())
@@ -188,6 +194,7 @@ namespace SwimGo.Application.Mapper
             CreateMap<ConversationMessageDto, ConversationMessage>()
                 .ForMember(d=>d.CreateUser,o=>o.Ignore())
                 .ForMember(d=>d.SentAt,o=>o.Ignore())
+                .ForMember(d=>d.IsFromClub,o=>o.Ignore())
                 .ForMember(d=>d.ConversationId,o=>o.Ignore())
                 .ForMember(d=>d.CreateDate,o=>o.Ignore());
 

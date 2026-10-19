@@ -30,6 +30,7 @@ namespace SwimGo.Application.Dto
         public long? ParentId { get; set; }
         public ParentDto? Parent { get; set; }
         public ICollection<SubscriptionDto> Subscriptions { get; set; }
+        public ICollection<PlayerClubDto> PlayerClubs { get; set; }
     }
     public class ChangeSkillLevelDto 
     {

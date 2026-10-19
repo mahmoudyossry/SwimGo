@@ -410,6 +410,22 @@ namespace SwimGo.Infrastructure.DataConfiguration
                     Desc = "Payment.AddExpenses",
                     CategoryName = "Payments",
                     Show = true
+                },
+                new Permission()
+                {
+                    Id = 51,
+                    Name = "Conversation",
+                    Desc = "Conversation",
+                    CategoryName = "Conversation",
+                    Show = true
+                },
+                new Permission()
+                {
+                    Id = 52,
+                    Name = "Conversation.SendMessage",
+                    Desc = "Conversation.SendMessage",
+                    CategoryName = "Conversation",
+                    Show = true
                 }
             );
         }

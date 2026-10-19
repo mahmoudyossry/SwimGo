@@ -83,6 +83,15 @@ namespace SwimGo.API.Controllers
             return await service.GetReservedCapacity(clubId,courseStartDate,day,slotFrom,slotTo);
         }
 
+        [HttpGet]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [Route("[action]")]
+        [AppAuthorize]
+        public async Task NotifyAllInCourse(long courseId, string title, string body, string route)
+        {
+            await service.NotifyAllInCourse(courseId, title, body, route);
+        }
+
         [HttpPost]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [Route("[action]")]

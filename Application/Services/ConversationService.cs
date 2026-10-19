@@ -1,7 +1,9 @@
 ﻿using AutoMapper;
+using Hangfire.Dashboard;
 using Microsoft.AspNetCore.Hosting.Server;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Routing;
 using Microsoft.EntityFrameworkCore;
 using SwimGo.Application.Dto;
 using SwimGo.Application.Mapper;
@@ -40,6 +42,7 @@ namespace SwimGo.Application.Services
         private readonly GlobalInfo globalInfo;
         private readonly IPasswordHasher<ApplicationUser> passwordHasher;
         private readonly AppSettingsConfiguration appSettings;
+        private readonly INotificationService notificationService;
 
         public ConversationService(ApplicationUserManager userManager
             , IMapper mapper
@@ -49,7 +52,8 @@ namespace SwimGo.Application.Services
             , GlobalInfo globalInfo
             ,IPasswordHasher<ApplicationUser> passwordHasher
             ,AppSettingsConfiguration appSettings
-            ):base(unitOfWork,mapper)
+            , INotificationService notificationService
+            ) :base(unitOfWork,mapper)
         {
             this.userManager = userManager;
             this.mapper = mapper;
@@ -59,6 +63,7 @@ namespace SwimGo.Application.Services
             this.globalInfo = globalInfo;
             this.passwordHasher = passwordHasher;
             this.appSettings = appSettings;
+            this.notificationService = notificationService;
         }
         public  async Task<Core.Repositories.Base.PagedResult<ConversationDto>> GetAll(ConversationPagingInputDto pagingInputDto)
         {
@@ -109,16 +114,38 @@ namespace SwimGo.Application.Services
             if(globalInfo.Type == UserTypeEnum.Staff || globalInfo.Type == UserTypeEnum.Manager)
                 if(!globalInfo.AssignedClubs.Any(y => y == input.ClubId))
                     throw new AppException(ExceptionEnum.NotAuthorized);
-            var entity = await unitOfWork.Conversation.GetWithSenderAndClub(globalInfo.UserId, input.ClubId);
+
+            Conversation entity = await unitOfWork.Conversation.GetByIdAsync(input.ConversationId);
+            if (entity != null)
+            {
+                if (globalInfo.Type == UserTypeEnum.Player || globalInfo.Type == UserTypeEnum.Parent)
+                {
+                    if (entity.SenderUserId != globalInfo.UserId)
+                        throw new AppException(ExceptionEnum.NotAuthorized);
+                }
+                else if (globalInfo.Type == UserTypeEnum.Staff || globalInfo.Type == UserTypeEnum.Manager)
+                    if (!globalInfo.AssignedClubs.Any(y => y == entity.ClubId))
+                        throw new AppException(ExceptionEnum.NotAuthorized);
+            }
+            else
+            {
+                if (globalInfo.Type == UserTypeEnum.Player || globalInfo.Type == UserTypeEnum.Parent)
+                    entity = await unitOfWork.Conversation.GetWithSenderAndClub(globalInfo.UserId, input.ClubId);
+                else
+                    entity = await unitOfWork.Conversation.GetWithSenderAndClub(input.SenderUserId, input.ClubId);
+            }
+
             var dateTime = EgyptDateTime.GetCurrentEgDateTime();
             if (entity == null)
             {
                 entity = new Conversation
                 {
-                    SenderUserId = globalInfo.UserId,
+                    SenderUserId = globalInfo.Type == UserTypeEnum.Player || globalInfo.Type == UserTypeEnum.Parent ? globalInfo.UserId: input.SenderUserId,
                     ClubId = input.ClubId,
                     LastMessageAt = dateTime,
                     LastMessage = input.Message,
+                    IsLastMessageOpened = false,
+                    IsLastMessageFromClub = globalInfo.Type != UserTypeEnum.Player && globalInfo.Type != UserTypeEnum.Parent,
                     Messages = new List<ConversationMessage>
                     {
                         new ConversationMessage
@@ -126,6 +153,7 @@ namespace SwimGo.Application.Services
                             SentAt = dateTime,
                             Message = input.Message,
                             SenderUserId = globalInfo.UserId,
+                            IsFromClub = globalInfo.Type != UserTypeEnum.Player && globalInfo.Type != UserTypeEnum.Parent
                         }
                     }
                 };
@@ -136,15 +164,60 @@ namespace SwimGo.Application.Services
             {
                 entity.LastMessageAt = dateTime;
                 entity.LastMessage = input.Message;
+                entity.IsLastMessageOpened = false;
+                entity.IsLastMessageFromClub = globalInfo.Type != UserTypeEnum.Player && globalInfo.Type != UserTypeEnum.Parent;
                 await unitOfWork.Conversation.AddMessageAsync(new ConversationMessage
                 {
+                    ConversationId = entity.Id,
                     SentAt = dateTime,
                     Message = input.Message,
                     SenderUserId = globalInfo.UserId,
+                    IsFromClub = globalInfo.Type != UserTypeEnum.Player && globalInfo.Type != UserTypeEnum.Parent
                 });
                 await unitOfWork.CompleteAsync();
+
+            }
+            try
+            {
+
+
+                if (globalInfo.Type == UserTypeEnum.Player || globalInfo.Type == UserTypeEnum.Parent)
+                {
+                    await notificationService.SentToPermission("لديك رسالة جديدة",input.Message, "Conversation", NotificationTypeEnum.ClientTypeReview, clubId: input.ClubId, infoId: null, infoDesc: null, route: "/app/conversations/"+entity.Id);
+                }
+                else
+                {
+                    await notificationService.SentNotificationByUserId(input.SenderUserId, "لديك رسالة جديدة" , input.Message, "/app/conversations/"+entity.Id);
+                }
+            }
+            catch
+            {
+
             }
 
+        }
+        public async Task SetAsRead(long conversationId)
+        {
+            var entity = await unitOfWork.Conversation.GetByIdAsync(conversationId);
+            if (entity == null)
+            {
+                throw new AppException(ExceptionEnum.RecordNotExist);
+            }
+            if(globalInfo.Type==UserTypeEnum.Player ||globalInfo.Type == UserTypeEnum.Parent)
+            {
+                if(entity.SenderUserId != globalInfo.UserId)
+                    throw new AppException(ExceptionEnum.NotAuthorized);
+                if(entity.IsLastMessageFromClub)
+                    entity.IsLastMessageOpened = true;
+            }
+            else
+            {
+                if (!globalInfo.AssignedClubs.Any(y => y == entity.ClubId))
+                    throw new AppException(ExceptionEnum.NotAuthorized);
+                if(!entity.IsLastMessageFromClub)
+                    entity.IsLastMessageOpened = true;
+            }
+            await unitOfWork.CompleteAsync();
         }
     }
 }

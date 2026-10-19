@@ -10,10 +10,10 @@ using System.Threading.Tasks;
 
 namespace SwimGo.Infrastructure.Identity
 {
-    //public class ApplicationUserRole 
-    //{
-    //    public string UserId { get; set; }
-    //    public string RoleId { get; set; }
-    //    public ApplicationRole Role { get; set; }
-    //}
+    public class ApplicationUserRole
+    {
+        public string UserId { get; set; }
+        public string RoleId { get; set; }
+        public ApplicationRole Role { get; set; }
+    }
 }

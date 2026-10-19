@@ -41,6 +41,15 @@ namespace SwimGo.API.Controllers
         [ProducesResponseType(StatusCodes.Status200OK)]
         [Route("[action]")]
         [AppAuthorize]
+        public async Task<PlayerDto> GetPlayerClubs(long id)
+        {
+            return await service.GetPlayerClubs(id);
+        }
+
+        [HttpGet]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [Route("[action]")]
+        [AppAuthorize]
         public async Task<ParentDto> GetParentByPhone(string phone)
         {
             return await service.GetParentByPhone(phone);
@@ -86,7 +95,16 @@ namespace SwimGo.API.Controllers
         [ProducesResponseType(StatusCodes.Status200OK)]
         [Route("[action]")]
         [AppAuthorize]
-        public async Task<bool> UpgradeLevel(ChangeSkillLevelDto input)
+        public async Task NotifyPlayer(long playerId, string title , string body, string route)
+        {
+            await service.NotifyPlayer(playerId, title, body, route);
+        }
+
+        [HttpPost]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [Route("[action]")]
+        [AppAuthorize]
+        public async Task<bool> UpgradeLevel([FromBody]ChangeSkillLevelDto input)
         {
             return await service.UpgradeLevel(input);
         }

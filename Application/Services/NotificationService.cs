@@ -4,6 +4,8 @@ using FirebaseAdmin;
 using FirebaseAdmin.Messaging;
 using Google.Apis.Auth.OAuth2;
 using Hangfire;
+using Microsoft.AspNetCore.Routing;
+using Newtonsoft.Json.Linq;
 using SwimGo.Application.Dto;
 using SwimGo.Application.Services.Interfaces;
 using SwimGo.Core;
@@ -47,7 +49,7 @@ namespace SwimGo.Application.Services
             this.notification = notification;
             this.userService = userService;
             this.settings = settings;
-            var path = Path.Combine(AppContext.BaseDirectory, "Resources", "SwimGo-f812d-firebase-adminsdk-kpuv3-79345e5c45.json");
+            var path = Path.Combine(AppContext.BaseDirectory, "Resources", "swimgo-abb4d-firebase-adminsdk-fbsvc-f2bd078d79.json");
             if (!_isFirebaseInitialized)
             {
                 FirebaseApp.Create(new AppOptions
@@ -59,8 +61,22 @@ namespace SwimGo.Application.Services
                 _isFirebaseInitialized = true;
             }
         }
-        public async Task SendPushNotificationAsync(string token, string title, string body,string route="/home")
+
+        public async Task SendPushNotificationAsync(string userId, string token, string title, string body,string route="/home")
         {
+            Core.Dto.NotificationDto notificationDto = new Core.Dto.NotificationDto()
+            {
+                IsRead = false,
+                Message = body,
+                Title = title,
+                UserId = userId,
+                RouteUrl = route,
+            };
+            var entity = mapper.Map<Notification>(notificationDto);
+            entity.IsPendding = false;
+            entity.Id = 0;
+            notificationDto.Id = entity.Id;
+            notificationDto.CreateDate = entity.CreateDate;
             var message = new Message
             {
                 Token = token,
@@ -92,14 +108,41 @@ namespace SwimGo.Application.Services
             }
             catch
             {
-
+                entity.IsPendding = true;
             }
-
+            await unitOfWork.Notification.AddAsync(entity);
+            await unitOfWork.CompleteAsync();
         }
-        public void QueuePushNotification(string token, string title, string body, string route = "/home")
+        public void QueuePushNotification(string userId, string token, string title, string body, string route = "/home")
         {
-            BackgroundJob.Enqueue(() => SendPushNotificationAsync(token, title, body,route));
+            BackgroundJob.Enqueue(() => SendPushNotificationAsync(userId, token, title, body, route));
         }
+
+        public async Task SentNotificationByUserId(string userId, string title, string body, string route = "/home")
+        {
+            var user = await userService.GetById(userId);
+            if (user == null)
+                throw new AppException(ExceptionEnum.RecordNotExist);
+            await SendPushNotificationAsync(userId, user.DeviceToken, title, body, route);
+        }
+        public void QueuePushNotificationByUserId(string userId, string title, string body, string route = "/home")
+        {
+            BackgroundJob.Enqueue(() => SentNotificationByUserId(userId, title, body, route));
+        }
+
+        public async Task SentNotificationsByUsersId(string[] usersId, string title, string body, string route = "/home")
+        {
+            var users = await userService.GetByIds(usersId);
+            foreach (var user in users)
+            {
+                await SendPushNotificationAsync(user.Id, user.DeviceToken, title, body, route);
+            }
+        }
+        public void QueuePushNotificationByUsersId(string[] usersId, string title, string body, string route = "/home")
+        {
+            BackgroundJob.Enqueue(() => SentNotificationsByUsersId(usersId, title, body, route));
+        }
+
 
         public void SendPushNotificationAllBackground(string title, string body, string route = "/home")
         {
@@ -133,30 +176,32 @@ namespace SwimGo.Application.Services
           entity.IsRead = true;
           await unitOfWork.CompleteAsync();
         }
-        public async Task SentToUser(string message,string userId ,NotificationTypeEnum notificationType, string ?infoId, string ?infoDesc)
-        {
-            Core.Dto.NotificationDto notificationDto = new Core.Dto.NotificationDto()
-            {
-                IsRead = false,
-                Message = message,
-                UserId = userId,
-                NotificationType = notificationType,
-                InfoDesc = infoDesc,
-                InfoId = infoId
-            };
-            var entity= mapper.Map<Notification>(notificationDto);
-            entity.IsPendding=true;
-            await unitOfWork.Notification.AddAsync(entity);
-            await unitOfWork.CompleteAsync();
-            notificationDto.Id = entity.Id;
-            notificationDto.CreateDate = entity.CreateDate;
-            var IsSent = await notification.Send(notificationDto);
-            if (IsSent)
-            {
-                entity.IsPendding = false;
-                await unitOfWork.CompleteAsync();
-            }
-        }
+        //public async Task SentToUser(string token,string message,string userId ,NotificationTypeEnum notificationType, string ?infoId, string ?infoDesc)
+        //{
+        //    Core.Dto.NotificationDto notificationDto = new Core.Dto.NotificationDto()
+        //    {
+        //        IsRead = false,
+        //        Message = message,
+        //        UserId = userId,
+        //        NotificationType = notificationType,
+        //        InfoDesc = infoDesc,
+        //        InfoId = infoId
+        //    };
+        //    var entity= mapper.Map<Notification>(notificationDto);
+        //    entity.IsPendding=false;
+        //    notificationDto.Id = entity.Id;
+        //    notificationDto.CreateDate = entity.CreateDate;
+        //    try
+        //    {
+        //        var IsSent = await SendPushNotificationAsync(notificationDto);
+        //    }
+        //    catch
+        //    {
+        //        entity.IsPendding = true;
+        //    }
+        //    await unitOfWork.Notification.AddAsync(entity);
+        //    await unitOfWork.CompleteAsync();
+        //}
         public async Task SentToUsers(string message, string[] usersIds, NotificationTypeEnum notificationType, string ?infoId, string? infoDesc)
         {
             foreach(var user in usersIds)
@@ -167,8 +212,6 @@ namespace SwimGo.Application.Services
                     Message = message,
                     UserId = user,
                     NotificationType=notificationType,
-                    InfoDesc = infoDesc,
-                    InfoId=infoId,
                 };
                 var entity = mapper.Map<Notification>(notificationDto);
                 entity.IsPendding = true;
@@ -186,11 +229,23 @@ namespace SwimGo.Application.Services
             await unitOfWork.CompleteAsync();
         }
 
-        public async Task SentToPermission(string message, string permission, NotificationTypeEnum notificationType , string? infoId, string ?infoDesc)
+        public async Task SentToPermission(string title,string body, string permission, NotificationTypeEnum notificationType , long? clubId , string? infoId, string ?infoDesc, string? route)
         {
-            var users = await userService.GetUsersPermission(permission);
-            var usersId = users.Select(x => x.Id).ToArray();
-            await SentToUsers(message, usersId, notificationType,infoId,infoDesc);
+            var users = await userService.GetUsersPermission(permission,clubId);
+            var usersId = users.Select(x =>new { x.Id , x.DeviceToken}).ToArray();
+            foreach (var user in usersId)
+            {
+                var userId = user.Id;
+                var deviceToken = user.DeviceToken;
+
+                BackgroundJob.Enqueue(() =>
+                    SendPushNotificationAsync(
+                        userId,
+                        deviceToken,
+                        title,
+                        body,
+                        route));
+            }
         }
         public async Task<PagingNotificationResultDto<NotificationDto>> GetAll(NotificationPagingInputDto notificationPagingInputDto)
         {

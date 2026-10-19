@@ -16,6 +16,7 @@ namespace SwimGo.Core.Entities
         public long ConversationId { get; set; }
         [ForeignKey("ConversationId")]
         public Conversation Conversation { get; set; }
+        public bool IsFromClub { get; set; }
         public string SenderUserId { get; set; }
         public IApplicationUser SenderUser { get; set; }
     }

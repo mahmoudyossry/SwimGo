@@ -39,6 +39,7 @@ namespace SwimGo.Application.Services
         private readonly GlobalInfo globalInfo;
         private readonly IPasswordHasher<ApplicationUser> passwordHasher;
         private readonly AppSettingsConfiguration appSettings;
+        private readonly ICourseService courseService;
 
         public CoachService(ApplicationUserManager userManager
             , IMapper mapper
@@ -48,7 +49,8 @@ namespace SwimGo.Application.Services
             , GlobalInfo globalInfo
             ,IPasswordHasher<ApplicationUser> passwordHasher
             ,AppSettingsConfiguration appSettings
-            ):base(unitOfWork,mapper)
+            , ICourseService courseService
+            ) :base(unitOfWork,mapper)
         {
             this.userManager = userManager;
             this.mapper = mapper;
@@ -58,6 +60,7 @@ namespace SwimGo.Application.Services
             this.globalInfo = globalInfo;
             this.passwordHasher = passwordHasher;
             this.appSettings = appSettings;
+            this.courseService = courseService;
         }
         public override async Task<CoachDto> GetById(long id)
         {
@@ -73,12 +76,24 @@ namespace SwimGo.Application.Services
 
         public override async Task<CoachDto> Create(CoachDto input)
         {
+            if (!globalInfo.AssignedClubs.Contains(input.ClubId) && globalInfo.Type != UserTypeEnum.Admin && globalInfo.Type != UserTypeEnum.SubAdmin)
+                throw new AppException(ExceptionEnum.NotAuthorized);
+
             if (await unitOfWork.Coach.IsPhoneExistsAsync(input.ClubId, input.Phone))
                 throw new AppException(ExceptionEnum.PhoneAlreadyExist);
-            
-            var club=await base.Create(input);
+
+            var coachEntity = mapper.Map<Coach>(input);
+            coachEntity.Courses = new List<Course>();
+            foreach (var courseInput in input.Courses ?? Enumerable.Empty<CourseDto>())
+            { 
+                courseInput.ClubId = input.ClubId;
+                courseInput.CoachId = 0;
+                courseService.ValidateCreateNewCourse(courseInput);
+                coachEntity.Courses.Add(mapper.Map<Course>(courseInput));
+            }
+            var coach = await unitOfWork.Coach.AddAsync(coachEntity);
             await unitOfWork.CompleteAsync();
-            return club;
+            return mapper.Map<CoachDto>(coach);
         }
         public override async Task<CoachDto> Update(CoachDto input)
         {

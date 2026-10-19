@@ -16,5 +16,6 @@ namespace SwimGo.Application.Services.Interfaces
         Task<PagedResult<ConversationDto>> GetAll(ConversationPagingInputDto pagingInputDto);
         Task<PagedResult<ConversationMessageDto>> GetAllMessages(ConversationPagingInputDto pagingInputDto);
         Task SendMessage(ConversationMessageDto input);
+        Task SetAsRead(long conversationId);
     }
 }

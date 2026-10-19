@@ -80,6 +80,7 @@ namespace SwimGo.Infrastructure.Data
         public DbSet<Subscription> Subscriptions { get; set; }
         public DbSet<SubscriptionSession> SubscriptionSessions { get; set; }
         public DbSet<Level> Level { get; set; }
+        public DbSet<Notification> Notifications { get; set; }
 
         protected override void OnModelCreating(ModelBuilder builder)
         {

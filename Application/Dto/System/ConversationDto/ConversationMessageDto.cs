@@ -12,6 +12,7 @@ namespace SwimGo.Application.Dto
         public string Message { get; set; }
         public long ConversationId { get; set; }
         public string SenderUserId { get; set; }
+        public bool IsFromClub { get; set; }
         public string SenderUserName { get; set; }
         public string SenderUserPhone { get; set; }
         public long ClubId { get; set; }

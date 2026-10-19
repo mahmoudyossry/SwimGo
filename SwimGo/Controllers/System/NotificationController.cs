@@ -30,6 +30,7 @@ namespace SwimGo.API.Controllers
         {
             return await service.GetAll(notificationPagingInputDto);
         }
+
         [HttpGet]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [Route("[action]")]
@@ -42,9 +43,31 @@ namespace SwimGo.API.Controllers
         [HttpGet]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [Route("[action]")]
-        public async Task SendNotification(string device, string title,string body)
+        [AppAuthorize]
+        public async Task SendNotification(string userId,string device, string title,string body, string route)
         {
-            await service.SendPushNotificationAsync(device,title,body);
+            await service.SendPushNotificationAsync(userId,device, title,body,route);
+        }
+
+        [HttpGet]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [Route("[action]")]
+        [AppAuthorize]
+        public async Task SendNotificationToUser(string userId, string title,string body, string route)
+        {
+            await service.SentNotificationByUserId(userId, title,body,route);
+        }
+
+        [HttpPost]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [Route("[action]")]
+        [AppAuthorize]
+        public void SendNotificationToUsers([FromBody] SendNotificationToUsersDto input)
+        {
+             service.QueuePushNotificationByUsersId(input.UserIds,
+        input.Title,
+        input.Body,
+        input.Route);
         }
 
         [HttpPost]

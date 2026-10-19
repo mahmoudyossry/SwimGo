@@ -17,9 +17,6 @@ namespace SwimGo.Core.Entities
         [MaxLength(250)]
         public string Message { get; set; }
         public string Title { get; set; }
-        public string ImgUrl { get; set; }
-        public string InfoId { get; set; }
-        public string InfoDesc { get; set; }
         public string RouteUrl { get; set; }
         public NotificationTypeEnum NotificationType { get; set; }
 

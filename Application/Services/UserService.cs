@@ -103,6 +103,15 @@ namespace SwimGo.Application.Services
 
             return response;
         }
+        public async Task<List<UserDto>> GetByIds(string[] userIds)
+        {
+            var entity = await userManager.Users.Where(x => userIds.Contains(x.Id))
+                .Include(x => x.UserRoles).Include(x=>x.UserClubs).ThenInclude(x=>x.Club)
+                .ToListAsync();
+            var response = mapper.Map<List<UserDto>>(entity);
+
+            return response;
+        }
         public async Task<UserDto> GetByIdWithoutChildren(string id)
         {
             var entity = await userManager.Users
@@ -311,9 +320,9 @@ namespace SwimGo.Application.Services
 
             return response;
         }
-        public async Task<UserAllDto[]> GetUsersPermission(string permission)
+        public async Task<UserAllDto[]> GetUsersPermission(string permission , long? clubId = null)
         {
-            var users= await userManager.GetUsersPermission(permission);
+            var users= await userManager.GetUsersPermission(permission, clubId);
             var response = mapper.Map<UserAllDto[]>(users);
             return response;
         }        

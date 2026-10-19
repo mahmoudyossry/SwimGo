@@ -20,5 +20,6 @@ namespace SwimGo.Application.Dto
         public UserTypeEnum Type { get; set; }//manager -staff -player
         public string ClubName { get; set; }
         public bool IsActive { get; set; }
+        public string DeviceToken { get; set; }
     }
 }

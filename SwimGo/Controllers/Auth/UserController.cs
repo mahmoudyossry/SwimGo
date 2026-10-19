@@ -91,7 +91,7 @@ namespace SwimGo.API.Controllers
         {
             return await userService.ResetPassword(input);
         }
-       
+
         //[HttpPost]
         //[ProducesResponseType(StatusCodes.Status200OK)]
         //[Route("[action]")]
@@ -100,6 +100,15 @@ namespace SwimGo.API.Controllers
         //{
         //    await userService.ForgetPassword(input);
         //}
+
+        [HttpGet]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [Route("[action]")]
+        [AppAuthorize]
+        public async Task UpdateDeviceToken(string deviceToken)
+        {
+            await userService.UpdateDeviceToken(deviceToken);
+        }
 
         [HttpPost]
         [ProducesResponseType(StatusCodes.Status200OK)]

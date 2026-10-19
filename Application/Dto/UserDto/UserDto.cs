@@ -8,6 +8,7 @@ namespace SwimGo.Application.Dto
     {
         public string Id { get; set; }
         public string userName { get; set; }
+        public string DeviceToken { get; set; }
         public string Email { get; set; }
         [MaxLength(250, ErrorMessage = "Name cannot be more than 250 charachters")]
         public string? FullName { get; set; }

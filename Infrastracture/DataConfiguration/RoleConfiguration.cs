@@ -48,6 +48,14 @@ namespace SwimGo.Infrastructure.DataConfiguration
                     ConcurrencyStamp = "4",
                     NormalizedName = "ClubManager",
                     IsAdmin = false,
+                },
+                new ApplicationRole()
+                {
+                    Id = "ff7195a5-9a71-48d6-9678-6e40109716c0",
+                    Name = "Parent",
+                    ConcurrencyStamp = "5",
+                    NormalizedName = "Parent",
+                    IsAdmin = false,
                 }
 
             );

@@ -41,6 +41,7 @@ namespace SwimGo.Application.Services
         private readonly GlobalInfo globalInfo;
         private readonly IPasswordHasher<ApplicationUser> passwordHasher;
         private readonly AppSettingsConfiguration appSettings;
+        private readonly INotificationService notificationService;
 
         public PlayerService(ApplicationUserManager userManager
             , IMapper mapper
@@ -51,7 +52,8 @@ namespace SwimGo.Application.Services
             , GlobalInfo globalInfo
             ,IPasswordHasher<ApplicationUser> passwordHasher
             ,AppSettingsConfiguration appSettings
-            ):base(unitOfWork,mapper)
+            , INotificationService notificationService
+            ) :base(unitOfWork,mapper)
         {
             this.userManager = userManager;
             this.mapper = mapper;
@@ -62,6 +64,7 @@ namespace SwimGo.Application.Services
             this.globalInfo = globalInfo;
             this.passwordHasher = passwordHasher;
             this.appSettings = appSettings;
+            this.notificationService = notificationService;
         }
         public override async Task<PlayerDto> GetById(long id)
         {
@@ -123,7 +126,7 @@ namespace SwimGo.Application.Services
                         Type = Core.Global.Enum.UserTypeEnum.Parent,
                         FullName = input.NewParent.FullName,
                         IsActive = true,
-                        ImgProfilePath = input.NewParent.ImagePath
+                        ImgProfilePath = input.NewParent.ImagePath,
                     };
                     var parent = mapper.Map<Parent>(input.NewParent);
                     unitOfWork.BeginTran();
@@ -133,6 +136,11 @@ namespace SwimGo.Application.Services
                     if (!result.Succeeded)
                         throw new AppException(ExceptionEnum.RecordCreationFailed);
                     parent.UserId = parentUser.Id;
+                    await userRole.AddAsync(new IdentityUserRole<string>()
+                    {
+                        RoleId = "ff7195a5-9a71-48d6-9678-6e40109716c0",
+                        UserId = parentUser.Id
+                    });
                     var parentEntity = await unitOfWork.Player.AddParentAsync(parent);
                     await unitOfWork.CompleteAsync();
                     input.ParentId = parentEntity.Id;
@@ -155,7 +163,12 @@ namespace SwimGo.Application.Services
 
                 if (!result1.Succeeded)
                     throw new AppException(ExceptionEnum.RecordCreationFailed);
-
+                await userRole.AddAsync(new IdentityUserRole<string>()
+                {
+                    RoleId = "fab4fac2-c546-41de-aebc-a14da6895711",
+                    UserId = playerUser.Id
+                });
+                input.ParentId = input.ParentId == 0 || !input.ParentId.HasValue ? null : input.ParentId;
                 var entity = mapper.Map<Player>(input);
                 if (entity is null)
                 {
@@ -277,6 +290,25 @@ namespace SwimGo.Application.Services
             var player = await unitOfWork.Player.GetPlayerByPhone(phone);
 
             return mapper.Map<PlayerDto>(player);
+        }
+
+        public  async Task<PlayerDto> GetPlayerClubs(long id)
+        {
+            var player = await unitOfWork.Player.GetWithClubsForPlayerAsync(id);
+
+            return mapper.Map<PlayerDto>(player);
+        }
+
+        public  async Task NotifyPlayer(long playerId, string title, string body, string route)
+        {
+            var player = await unitOfWork.Player.GetByIdWithUser(playerId);
+
+            if (player != null && player.UserId != null)
+            {
+                notificationService.QueuePushNotification(player.UserId, player.User.DeviceToken, title, body, route);
+                if (player.ParentId != null && player.Parent.UserId != null)
+                    notificationService.QueuePushNotification(player.Parent.UserId, player.Parent.User.DeviceToken, title, body, route);
+            }
         }
     }
 }

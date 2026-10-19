@@ -40,6 +40,7 @@ namespace SwimGo.Application.Services
         private readonly GlobalInfo globalInfo;
         private readonly IPasswordHasher<ApplicationUser> passwordHasher;
         private readonly AppSettingsConfiguration appSettings;
+        private readonly INotificationService notificationService;
 
         public CourseService(ApplicationUserManager userManager
             , IMapper mapper
@@ -49,6 +50,7 @@ namespace SwimGo.Application.Services
             , GlobalInfo globalInfo
             , IPasswordHasher<ApplicationUser> passwordHasher
             , AppSettingsConfiguration appSettings
+            , INotificationService notificationService
             ) : base(unitOfWork, mapper)
         {
             this.userManager = userManager;
@@ -59,6 +61,7 @@ namespace SwimGo.Application.Services
             this.globalInfo = globalInfo;
             this.passwordHasher = passwordHasher;
             this.appSettings = appSettings;
+            this.notificationService = notificationService;
         }
         public async Task<PagingResultDto<CourseDto>> GetAll(CoursePagingInputDto pagingInputDto)
         {
@@ -127,6 +130,14 @@ namespace SwimGo.Application.Services
             if (!globalInfo.AssignedClubs.Contains(input.ClubId) && globalInfo.Type != UserTypeEnum.Admin && globalInfo.Type != UserTypeEnum.SubAdmin)
                 throw new AppException(ExceptionEnum.NotAuthorized);
 
+            ValidateCreateNewCourse(input);
+            var entity = await base.Create(input);
+            await unitOfWork.CompleteAsync();
+            return entity;
+        }
+
+        public void ValidateCreateNewCourse(CourseDto input)
+        {
             if (input.StartDate < DateOnly.FromDateTime(EgyptDateTime.GetCurrentEgDateTime()))
                 throw new AppException(ExceptionEnum.InvalidSlotDate);
             if (input.SessionCount > 0 && input.EndDate < input.StartDate)
@@ -137,12 +148,10 @@ namespace SwimGo.Application.Services
                 throw new AppException(ExceptionEnum.ModelNotValid);
             if (input.CoursePricePlan.Count() < 1)
                 throw new AppException(ExceptionEnum.ModelNotValid);
-            if(input.CoursePricePlan.Count(x => x.IsDefaultPlan) != 1 && !input.CalcBestPrice)
+            if (input.CoursePricePlan.Count(x => x.IsDefaultPlan) != 1 && !input.CalcBestPrice)
                 throw new AppException(ExceptionEnum.CoursePricePlanNotFound);
-            var entity = await base.Create(input);
-            await unitOfWork.CompleteAsync();
-            return entity;
         }
+
         public override async Task<CourseDto> Update(CourseDto input)
         {
             if (!globalInfo.AssignedClubs.Contains(input.ClubId) && globalInfo.Type != UserTypeEnum.Admin && globalInfo.Type != UserTypeEnum.SubAdmin)
@@ -194,6 +203,23 @@ namespace SwimGo.Application.Services
             if (courseStartDate == null)
                 courseStartDate = EgyptDateTime.GetCurrentEgDateTime();
             return await unitOfWork.Course.GetReservedCapacity(clubId, courseStartDate.Value.Date, day, slotFrom, slotTo);
+        }
+        public async Task NotifyAllInCourse(long courseId, string title, string body, string route)
+        {
+            var courseDateTime = EgyptDateTime.GetCurrentEgDateTime();
+            var entity = await unitOfWork.Player.GetAllActiveInCourse(courseId);
+
+            if (entity == null)
+                throw new AppException(ExceptionEnum.RecordNotExist);
+            foreach (var player in entity)
+            {
+                if (player.UserId != null)
+                {
+                    notificationService.QueuePushNotification(player.UserId, player.User.DeviceToken, title, body, route);
+                    if(player.ParentId != null && player.Parent.UserId != null)
+                        notificationService.QueuePushNotification(player.Parent.UserId, player.Parent.User.DeviceToken, title, body, route);
+                }
+            }
         }
         override public async Task Delete(long id)
         {

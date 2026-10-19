@@ -408,9 +408,9 @@ namespace SwimGo.Application.Services
                     bestPlan = plans.Where(x => x.IsDefaultPlan).First();
                 }
             }
-            var pricePerSession =Math.Ceiling(bestPlan.Price / bestPlan.SessionCount);
+            var pricePerSession =bestPlan.Price / bestPlan.SessionCount;
             decimal total = pricePerSession * totalSessions;
-            return total;
+            return Math.Ceiling(total);
         }
         public  async Task<bool> IsDateHasSessions(long clubId ,long? courseId, DateTime date ,bool isWeekly)
         {

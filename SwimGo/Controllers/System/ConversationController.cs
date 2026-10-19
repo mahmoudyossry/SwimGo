@@ -24,7 +24,7 @@ namespace SwimGo.API.Controllers
         [HttpGet]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [Route("[action]")]
-        [AppAuthorize]
+        [AppAuthorize(Permissions = "Conversation")]
         public async Task<PagedResult<ConversationDto>> GetAll([FromQuery] ConversationPagingInputDto pagingInputDto)
         {
             return await service.GetAll(pagingInputDto);
@@ -33,7 +33,7 @@ namespace SwimGo.API.Controllers
         [HttpGet]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [Route("[action]")]
-        [AppAuthorize]
+        [AppAuthorize(Permissions = "Conversation")]
         public async Task<PagedResult<ConversationMessageDto>> GetAllMessages([FromQuery] ConversationPagingInputDto pagingInputDto)
         {
             return await service.GetAllMessages(pagingInputDto);
@@ -42,7 +42,7 @@ namespace SwimGo.API.Controllers
         [HttpGet]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [Route("[action]")]
-        [AppAuthorize]
+        [AppAuthorize(Permissions = "Conversation")]
         public async Task<ConversationDto> GetById(long id)
         {
             return await service.GetById(id);
@@ -51,10 +51,18 @@ namespace SwimGo.API.Controllers
         [HttpPost]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [Route("[action]")]
-        [AppAuthorize]
+        [AppAuthorize(Permissions = "Conversation.SendMessage")]
         public async Task SendMessage([FromBody] ConversationMessageDto input)
         {
             await service.SendMessage(input);
+        }
+        [HttpGet]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [Route("[action]")]
+        [AppAuthorize]
+        public async Task SetAsRead(long conversationId)
+        {
+            await service.SetAsRead(conversationId);
         }
 
     }

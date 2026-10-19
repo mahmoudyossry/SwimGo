@@ -3,6 +3,7 @@ using SwimGo.Core.Entities;
 using SwimGo.Core.Entities.Base;
 using SwimGo.Core.Global;
 using SwimGo.Core.Global.Enum;
+using SwimGo.Core.Helper;
 using SwimGo.Core.IDto;
 using SwimGo.Core.Repositories;
 using SwimGo.Core.Repositories.Base;
@@ -70,10 +71,12 @@ namespace SwimGo.Infrastructure.Repositories
 
         public async Task<Coach> GetWithChildrenAsync(long coachId)
         {
+            var courseDate = DateOnly.FromDateTime(EgyptDateTime.GetCurrentEgDateTime());
             return await dbSet
                 .Where(x => globalInfo.Type == UserTypeEnum.Admin || globalInfo.Type == UserTypeEnum.SubAdmin || globalInfo.AssignedClubs.Any(y => y == x.ClubId))
                 .Include(x => x.Club)
-                .Include(x => x.Courses)
+                .Include(x => x.Courses.Where(c=>!c.IsDeleted && c.StartDate <= courseDate
+                        && c.EndDate >= courseDate)).ThenInclude(z=>z.CourseSchedule)
                 .FirstOrDefaultAsync(x => x.Id == coachId && !x.IsDeleted);
         }
 

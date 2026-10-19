@@ -31,10 +31,7 @@ namespace SwimGo.Infrastructure.ModelConfiguration
 
             //Fix IdentityTablesIndexes
             builder.Metadata.RemoveIndex(new[] { builder.Property(u => u.NormalizedUserName).Metadata });
-            builder.HasIndex(u => new { u.NormalizedUserName}).HasDatabaseName("UserNameIndex").IsUnique();
-
             builder.Metadata.RemoveIndex(new[] { builder.Property(u => u.NormalizedEmail).Metadata });
-            builder.HasIndex(u => new { u.NormalizedEmail }).HasDatabaseName("EmailIndex").IsUnique();
 
 
         }

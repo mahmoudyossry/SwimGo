@@ -585,6 +585,22 @@ namespace SwimGo.Infrastracture.Migrations
                             Desc = "Payment.AddExpenses",
                             Name = "Payment.AddExpenses",
                             Show = true
+                        },
+                        new
+                        {
+                            Id = 51L,
+                            CategoryName = "Conversation",
+                            Desc = "Conversation",
+                            Name = "Conversation",
+                            Show = true
+                        },
+                        new
+                        {
+                            Id = 52L,
+                            CategoryName = "Conversation",
+                            Desc = "Conversation.SendMessage",
+                            Name = "Conversation.SendMessage",
+                            Show = true
                         });
                 });
 
@@ -1023,6 +1039,12 @@ namespace SwimGo.Infrastracture.Migrations
                         .HasColumnType("bit")
                         .HasColumnOrder(7);
 
+                    b.Property<bool>("IsLastMessageFromClub")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsLastMessageOpened")
+                        .HasColumnType("bit");
+
                     b.Property<string>("LastMessage")
                         .HasColumnType("nvarchar(max)");
 
@@ -1089,6 +1111,9 @@ namespace SwimGo.Infrastracture.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit")
                         .HasColumnOrder(7);
+
+                    b.Property<bool>("IsFromClub")
+                        .HasColumnType("bit");
 
                     b.Property<string>("Message")
                         .HasColumnType("nvarchar(max)");
@@ -1380,6 +1405,72 @@ namespace SwimGo.Infrastracture.Migrations
                     b.HasIndex("ClubId");
 
                     b.ToTable("Level");
+                });
+
+            modelBuilder.Entity("SwimGo.Core.Entities.Notification", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnOrder(0);
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime>("CreateDate")
+                        .HasColumnType("datetime2")
+                        .HasColumnOrder(5);
+
+                    b.Property<string>("CreateUser")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)")
+                        .HasColumnOrder(1);
+
+                    b.Property<string>("CreateUserName")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)")
+                        .HasColumnOrder(2);
+
+                    b.Property<bool>("IsPendding")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsRead")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Message")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<int>("NotificationType")
+                        .HasColumnType("int");
+
+                    b.Property<string>("RouteUrl")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Title")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("UpdateDate")
+                        .HasColumnType("datetime2")
+                        .HasColumnOrder(6);
+
+                    b.Property<string>("UpdateUser")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)")
+                        .HasColumnOrder(3);
+
+                    b.Property<string>("UpdateUserName")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)")
+                        .HasColumnOrder(4);
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Notifications");
                 });
 
             modelBuilder.Entity("SwimGo.Core.Entities.Parent", b =>
@@ -2121,6 +2212,17 @@ namespace SwimGo.Infrastracture.Migrations
                             IsShared = false,
                             Name = "ClubManager",
                             NormalizedName = "ClubManager"
+                        },
+                        new
+                        {
+                            Id = "ff7195a5-9a71-48d6-9678-6e40109716c0",
+                            ConcurrencyStamp = "5",
+                            CreateDate = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            IsAdmin = false,
+                            IsDeleted = false,
+                            IsShared = false,
+                            Name = "Parent",
+                            NormalizedName = "Parent"
                         });
                 });
 
@@ -2199,16 +2301,6 @@ namespace SwimGo.Infrastracture.Migrations
                         .HasColumnType("nvarchar(256)");
 
                     b.HasKey("Id");
-
-                    b.HasIndex("NormalizedEmail")
-                        .IsUnique()
-                        .HasDatabaseName("EmailIndex")
-                        .HasFilter("[NormalizedEmail] IS NOT NULL");
-
-                    b.HasIndex("NormalizedUserName")
-                        .IsUnique()
-                        .HasDatabaseName("UserNameIndex")
-                        .HasFilter("[NormalizedUserName] IS NOT NULL");
 
                     b.ToTable("Users", (string)null);
 
