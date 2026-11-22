@@ -12,6 +12,7 @@ namespace SwimGo.Core.Repositories
         Task<Player> GetPlayerByUserId(string userId, long? ignoreId = null);
         Task<Parent> GetParentByUserId(string userId, long? ignoreId = null);
         Task<List<Player>> GetAllActiveInCourse(long courseId);
+        Task<List<Player>> GetAllLastMonthActive(long? courseId);
         Task<bool> IsPhoneExistsAsync(long clubId, string phone, long? ignoreId = null);
         Task<bool> IsParentPhoneExistsAsync(string phoneNumber, long? ignoreId = null);
         Task<Parent> AddParentAsync(Parent entity);

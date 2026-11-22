@@ -58,7 +58,7 @@ namespace SwimGo.Application.Services
                 while (true)
                 {
                     var courses = await unitOfWork.Course.GetCoursesForUpdateEndDate(
-                        EgyptDateTime.GetCurrentEgDateTime().Date , 100
+                        EgyptDateTime.GetCurrentEgDateTime().Date , 10
                     );
                     if (!courses.Any())
                         break;

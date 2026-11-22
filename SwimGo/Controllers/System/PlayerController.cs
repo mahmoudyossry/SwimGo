@@ -113,6 +113,15 @@ namespace SwimGo.API.Controllers
         [ProducesResponseType(StatusCodes.Status200OK)]
         [Route("[action]")]
         [AppAuthorize]
+        public async Task<List<PlayerDto>> GetAllLastMonthActive(long? courseId)
+        {
+            return await service.GetAllLastMonthActive(courseId);
+        }
+
+        [HttpGet]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [Route("[action]")]
+        [AppAuthorize]
         public async Task<List<PlayerDto>> GetMyChildren()
         {
             return await service.GetMyChildren();

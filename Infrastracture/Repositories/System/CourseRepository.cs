@@ -70,7 +70,7 @@ namespace SwimGo.Infrastructure.Repositories
                             || (
                                 pagingInputDto.Status != SubscriptionStatusEnum.Upcoming
                                 && s.StartDate <= targetDate
-                                && s.EndDate <= firstDayNextMonth
+                                && s.EndDate <= firstDayNextMonth && s.EndDate >= targetDate
                             )
                         )
                     )
@@ -374,7 +374,7 @@ namespace SwimGo.Infrastructure.Repositories
         public async Task<List<Course>> GetCoursesForUpdateEndDate(DateTime date,int pitchSize)
         {
             return await context
-                .Set<Course>().AsNoTracking().Include(x=>x.CourseSchedule)
+                .Set<Course>().Include(x=>x.CourseSchedule)
                 .Where(x => x.IsAutoRenew && !x.IsDeleted && x.EndDate < DateOnly.FromDateTime(date)
                 ).Take(pitchSize)
                 .ToListAsync();

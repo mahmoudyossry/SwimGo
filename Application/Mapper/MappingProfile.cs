@@ -95,7 +95,13 @@ namespace SwimGo.Application.Mapper
             CreateMap<Club, ClubDto>();
             CreateMap<ClubDto, Club>()
                 .ForMember(d => d.DiscountPassword, o => o.Ignore())
-                .ForMember(d => d.DiscountPasswordExpiry, o => o.Ignore());
+                .ForMember(d => d.DiscountPasswordExpiry, o => o.Ignore())
+                .ForMember(x => x.UserClubs, opt => opt.Ignore())
+                .ForMember(x => x.ClubDaysoff, opt => opt.Ignore())
+                .ForMember(x => x.ClubCourseDays, opt => opt.Ignore())
+                .ForMember(x => x.Levels, opt => opt.Ignore())
+                .ForMember(x => x.AgeGroups, opt => opt.Ignore())
+                .ForMember(x => x.CourseTypes, opt => opt.Ignore());
             CreateMap<ClubCourseDays, ClubCourseDaysDto>().ReverseMap();
             CreateMap<ClubDayoff, ClubDayoffDto>().ReverseMap();
 
@@ -198,9 +204,18 @@ namespace SwimGo.Application.Mapper
                 .ForMember(d=>d.ConversationId,o=>o.Ignore())
                 .ForMember(d=>d.CreateDate,o=>o.Ignore());
 
-            CreateMap<Level, LevelDto>().ReverseMap();
-            CreateMap<CourseType, CourseTypeDto>().ReverseMap();
-            CreateMap<AgeGroup, AgeGroupDto>().ReverseMap();
+            CreateMap<Level, LevelDto>();
+            CreateMap<LevelDto, Level>()
+                .ForMember(x => x.Id, opt => opt.Ignore())
+                .ForMember(x => x.ClubId, opt => opt.Ignore());
+            CreateMap<CourseType, CourseTypeDto>();
+            CreateMap<CourseTypeDto, CourseType>()
+                .ForMember(x => x.Id, opt => opt.Ignore())
+                .ForMember(x => x.ClubId, opt => opt.Ignore()); 
+            CreateMap<AgeGroup, AgeGroupDto>();
+            CreateMap<AgeGroupDto, AgeGroup>()
+                .ForMember(x => x.Id, opt => opt.Ignore())
+                .ForMember(x => x.ClubId, opt => opt.Ignore());
         }
     }
 }

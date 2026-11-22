@@ -259,6 +259,40 @@ namespace SwimGo.Infrastructure.Repositories
                 .ToListAsync();
         }
 
+        public async Task<List<Player>> GetAllLastMonthActive(long? courseId )
+        {
+            var currentDate = DateOnly.FromDateTime(EgyptDateTime.GetCurrentEgDateTime().Date);
+            var startOfThisMonth = new DateOnly(currentDate.Year, currentDate.Month, 1);
+            var startOfLastMonth = startOfThisMonth.AddMonths(-1);
+
+            return await dbSet
+                .AsQueryable()
+                .AsNoTracking()
+                .Include(x => x.User)
+                .Include(x => x.Parent).ThenInclude(x => x.User)
+                .Where(x =>
+                    globalInfo.Type == UserTypeEnum.Admin
+                    || globalInfo.Type == UserTypeEnum.SubAdmin
+                    || x.PlayerClubs.Any(pc => globalInfo.AssignedClubs.Contains(pc.ClubId))
+                )
+                .Where(x =>
+                    !x.IsDeleted
+                    && x.Subscriptions.Any(s =>
+                        !s.IsDeleted
+                        && (courseId == null || s.CourseId == courseId)
+                        && s.Status != (int)SubscriptionStatusEnum.Cancelled
+                        && s.StartDate < startOfThisMonth && s.EndDate >= startOfLastMonth
+                    )
+                    && !x.Subscriptions.Any(s =>
+                !s.IsDeleted
+                && (courseId == null || s.CourseId == courseId)
+                && s.Status != (int)SubscriptionStatusEnum.Cancelled
+                && s.EndDate > startOfThisMonth
+            )
+                )
+                .ToListAsync();
+        }
+
         public async Task<Player> GetPlayerByPhone(string phoneNumber, long? ignoreId = null)
         {
             var query = dbSet

@@ -298,6 +298,12 @@ namespace SwimGo.Application.Services
 
             return mapper.Map<PlayerDto>(player);
         }
+        public  async Task<List<PlayerDto>> GetAllLastMonthActive(long? courseId)
+        {
+            var player = await unitOfWork.Player.GetAllLastMonthActive(courseId);
+
+            return mapper.Map<List<PlayerDto>>(player);
+        }
 
         public  async Task NotifyPlayer(long playerId, string title, string body, string route)
         {
