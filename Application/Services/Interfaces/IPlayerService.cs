@@ -15,6 +15,7 @@ namespace SwimGo.Application.Services.Interfaces
         Task<bool> IsPhoneExists(long clubId, string phone);
         Task<bool> UpgradeLevel(ChangeSkillLevelDto input);
         Task<ParentDto> GetParentByPhone(string phone);
+        Task<ParentDto> CreateParent(ParentDto input);
         Task<PlayerDto> GetPlayerClubs(long id);
         Task<List<PlayerDto>> GetAllLastMonthActive(long? courseId);
         Task<PlayerDto> GetPlayerByPhone(string phone);

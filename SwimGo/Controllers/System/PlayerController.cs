@@ -55,6 +55,15 @@ namespace SwimGo.API.Controllers
             return await service.GetParentByPhone(phone);
         }
 
+        [HttpPost]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [Route("[action]")]
+        [AppAuthorize(Permissions = "Player.Create")]
+        public async Task<ActionResult<ParentDto>> CreateParent([FromBody] ParentDto input)
+        {
+            return await service.CreateParent(input);
+        }
+
         [HttpGet]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [Route("[action]")]

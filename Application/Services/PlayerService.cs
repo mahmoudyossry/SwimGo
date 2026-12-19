@@ -85,7 +85,10 @@ namespace SwimGo.Application.Services
         {
             if (globalInfo.Type!=UserTypeEnum.Admin && globalInfo.Type != UserTypeEnum.SubAdmin && !globalInfo.AssignedClubs.Contains(input.ClubId))
                 throw new AppException(ExceptionEnum.NotAuthorized);
-            var player = await unitOfWork.Player.GetPlayerByPhone(input.Phone);
+            
+            Player player = null;
+            if (!string.IsNullOrEmpty(input.Phone))
+                player = await unitOfWork.Player.GetPlayerByPhone(input.Phone);
             if (player != null)
             {
                 if (player.PlayerClubs.Any(pc => pc.ClubId == input.ClubId))
@@ -277,6 +280,43 @@ namespace SwimGo.Application.Services
             var parent = await unitOfWork.Player.GetParentByPhone(phone);
 
             return mapper.Map<ParentDto>(parent);
+        }
+
+        public async Task<ParentDto> CreateParent(ParentDto input)
+        {
+            var isExists = await unitOfWork.Player.IsParentPhoneExistsAsync(input.Phone);
+            if (isExists)
+                throw new AppException(ExceptionEnum.PhoneAlreadyExist);
+
+            var parentUser = new ApplicationUser()
+            {
+                Email = input.Email,
+                UserName = Guid.NewGuid().ToString(),
+                PhoneNumber = input.Phone,
+                Type = UserTypeEnum.Parent,
+                FullName = input.FullName,
+                IsActive = true,
+                ImgProfilePath = input.ImagePath,
+            };
+            var parent = mapper.Map<Parent>(input);
+            unitOfWork.BeginTran();
+            var result = await userManager.CreateAsync(parentUser, parentUser.PhoneNumber);
+
+            if (!result.Succeeded)
+                throw new AppException(ExceptionEnum.RecordCreationFailed);
+
+            parent.UserId = parentUser.Id;
+            parent.IsActive = true;
+            await userRole.AddAsync(new IdentityUserRole<string>()
+            {
+                RoleId = "ff7195a5-9a71-48d6-9678-6e40109716c0",
+                UserId = parentUser.Id
+            });
+            var parentEntity = await unitOfWork.Player.AddParentAsync(parent);
+            await unitOfWork.CompleteAsync();
+            unitOfWork.CommitTran();
+
+            return mapper.Map<ParentDto>(parentEntity);
         }
         public  async Task<List<PlayerDto>> GetMyChildren()
         {

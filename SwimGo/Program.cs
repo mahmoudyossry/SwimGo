@@ -251,13 +251,16 @@ app.UseAuthorization();
 
 // global error handler
 app.UseMiddleware<LoggingMiddleware>();
+app.UseHangfireDashboard("/hangFireDashboard", new DashboardOptions
+{
+    Authorization = new[] { new HangfireAuthorizationFilter() }
+});
 
 app.UseEndpoints(endpoints =>
 {
     endpoints.MapHub<NotificationHub>("/notify");
     endpoints.MapControllers();
 });
-app.UseHangfireDashboard("/hangFireDashboard");
 app.UseSpa(spa =>
 {
     spa.Options.SourcePath = "wwwroot";

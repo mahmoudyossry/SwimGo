@@ -357,7 +357,7 @@ namespace SwimGo.Infrastructure.Repositories
 
         public async Task<bool> IsParentPhoneExistsAsync(string phoneNumber, long? ignoreId = null)
         {
-            var query = dbSet.AsNoTracking().Where(x => x.Phone == phoneNumber && !x.IsDeleted);
+            var query = context.Set<Parent>().AsNoTracking().Where(x => x.Phone == phoneNumber && !x.IsDeleted);
             if (ignoreId.HasValue)
                 query = query.Where(x => x.Id != ignoreId);
 
